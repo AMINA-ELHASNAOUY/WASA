@@ -37,6 +37,18 @@ cd backend
 ../.venv-baofojiao/bin/python -m unittest discover tests
 ```
 
+## Repo layout
+
+```
+frontend/            the app pages (index, plan, room), js/, css/, images/  — run with any static server on port 5500
+backend/             the API (main.py, plan.py, chat.py, report.py, lang.py, ai.py), tests/, run.sh, .env.example
+api-contract.md      the shared API shapes (frontend and backend must follow it)
+feature-map.md       the page and component names everyone uses
+docs/                pitch script, demo script, test checklist, TRAE workflow, API test notes, team prompts (.docx)
+team/                one task file per teammate
+archive/             older versions kept for reference (not run)
+```
+
 ## Run the backend (one command)
 
 ```bash
