@@ -2,55 +2,83 @@
 
 TRAE on Campus @ SCU Hackathon · Track 1 学习搭子
 
-An emergency study plan for students with an exam in a few hours. It builds a school-style timetable (classes, bells, breaks), and an AI teacher and two AI classmates study with you. The full team plan is in `docs/Baofojiao_Team_Prompts.docx`.
+An emergency study plan for students who have an exam in a few hours. It builds a
+school-style timetable (classes, bells, breaks) from the topics you still need, and
+an AI teacher (陈老师) and two AI classmates (小卷, 小迷) study with you.
 
-## Built with TRAE
+> **No API key? No problem.** The whole app still runs on the built-in offline
+> fallbacks — every endpoint works, the characters reply with scripted lines, and
+> `/docs` still shows all four endpoints. 没有 key 也能完整跑起来（走离线兜底）。
 
-We build this project with TRAE as our AI coding tool. See `docs/TRAE-WORKFLOW.md` for the rules: every change gets a browser screenshot, and every change is checked against the feature map and the API contract.
+## Quickstart (under 5 minutes)
 
-## Branches
+### 1. Backend
 
-| Branch | Owner | Contents |
+```bash
+cd backend
+
+python -m venv .venv
+# activate the venv:
+#   Windows (PowerShell):  .venv\Scripts\Activate.ps1
+#   macOS / Linux:         source .venv/bin/activate
+
+pip install -r requirements.txt
+
+# create your .env (optional — the app runs without it)
+#   Windows:  copy .env.example .env
+#   macOS/Linux:  cp .env.example .env
+# then open backend/.env and paste your key:
+#   AI_API_KEY=sk-...
+#   AI_BASE_URL=https://api.deepseek.com
+#   AI_MODEL=deepseek-chat
+# (any OpenAI-compatible provider works)
+
+python main.py
+```
+
+Open **http://localhost:8000/docs** — you must see **four endpoints**:
+`/health`, `/api/plan`, `/api/chat`, `/api/report`.
+
+### 2. Frontend
+
+```bash
+cd frontend
+python -m http.server 3000
+```
+
+Open **http://localhost:3000** (the Setup page). The frontend calls the backend at
+`http://localhost:8000` (`API_BASE` in `frontend/js/api.js`, `MOCK_MODE = false`),
+so run both on the same laptop.
+
+## API
+
+| Method | Path | What it does |
 |---|---|---|
-| `main` | everyone | this README, `api-contract.md`, `feature-map.md`, backend skeleton, team files |
-| `frontend` | Salma | `frontend/` pages, design system, `api.js` |
-| `backend-plan` | Teammate 1 | `backend/plan.py` and its tests |
-| `backend-chat` | Teammate 2 | `backend/chat.py`, `backend/report.py` and their tests |
-| `pitch` | whoever is free | `docs/` pitch, demo script, test checklist |
-| `archive/study-room-v1` | — | our earlier Study Room prototype (Node), kept for reference |
+| GET  | `/health`    | Health check → `{"ok": true}` |
+| POST | `/api/plan`  | Sorts topics into mustStudy / quickReview / skip + builds the timetable |
+| POST | `/api/chat`  | The three characters reply for the current phase |
+| POST | `/api/report`| End-of-session report card from 陈老师 |
 
-Each person works only on their own branch and their own files. Merge into `main` when the tests pass.
+Full request/response shapes live in [`api-contract.md`](api-contract.md).
 
-## Run the backend
+## Offline fallbacks
 
-```bash
-cd backend
-cp .env.example .env          # fill in AI_API_KEY, AI_BASE_URL, AI_MODEL (optional)
-../.venv-baofojiao/bin/python main.py   # or: pip install -r requirements.txt, then python main.py
+`backend/ai.py` only calls the model when `AI_API_KEY` is set. If the key is missing
+or any AI call fails, each endpoint falls back to deterministic rules, so the server
+never crashes and the demo always runs. Chat and report cards are bilingual (the
+language is detected from the student's text).
+
+## Project layout
+
 ```
-The server prints its Wi-Fi address, so teammates can use it. Without an AI key the app still works, using the fallback rules.
-
-## Run the tests
-
-```bash
-cd backend
-../.venv-baofojiao/bin/python -m unittest discover tests
+backend/     FastAPI app (main.py) + plan.py, chat.py, report.py, ai.py
+frontend/    static pages: index.html (Setup), plan.html, room.html + js/
+docs/        team docs and pitch material
+team/        per-teammate role specs
 ```
-
-## Run the whole app
-
-```bash
-# terminal 1: backend
-cd backend && ../../.venv-baofojiao/bin/python main.py      # or: python3 main.py after pip install -r requirements.txt
-
-# terminal 2: frontend (any static server)
-cd frontend && python3 -m http.server 5500                  # open http://localhost:5500
-```
-The frontend uses `API_BASE` from `frontend/api.js` (`http://localhost:8000`). For a second laptop on the same Wi-Fi, change it to the IP the backend prints.
-
-- Press **D** in the classroom for demo speed (1 minute of study per second).
-- Without an AI key, the characters use scripted lines that still follow the phase and the message.
 
 ## Art credits
 
-Classroom, hallway and cafeteria backgrounds: **Pandita Studio**, "Assets Pack Vol.1 — VN Backgrounds" (free version). See `frontend/images/bg/CREDITS.md`. Check the license before any public or commercial release.
+Classroom, hallway and cafeteria backgrounds: **Pandita Studio**, "Assets Pack Vol.1 —
+VN Backgrounds" (free version). See `frontend/images/bg/CREDITS.md`. Check the license
+before any public or commercial release.
