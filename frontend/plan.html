@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>抱佛脚自习室 · Timetable</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="plan">
+  <main class="wrap">
+    <header class="hud panel">
+      <span id="hud-avatar"></span>
+      <span id="hud-name"></span>
+      <span id="hud-subject" class="muted"></span>
+      <span id="hud-countdown" class="tag"></span>
+    </header>
+    <h1>今日课程表 <small>TODAY'S TIMETABLE</small></h1>
+
+    <section class="priorities">
+      <div class="box must"><h2>必须学</h2><p class="muted">MUST STUDY</p><ul id="must"></ul></div>
+      <div class="box quick"><h2>快速复习</h2><p class="muted">QUICK REVIEW</p><ul id="quick"></ul></div>
+      <div class="box skip"><h2>先跳过</h2><p class="muted">SKIP</p><ul id="skip"></ul></div>
+    </section>
+
+    <section class="panel board">
+      <h2>Timetable</h2>
+      <ol id="timetable" class="timetable"></ol>
+    </section>
+
+    <div class="dialog"><span class="name-tag">陈老师</span><p id="teacher-note"></p></div>
+    <button type="button" id="enter" class="btn btn-primary">进入教室 ▶ ENTER CLASSROOM</button>
+  </main>
+  <script src="api.js"></script>
+  <script src="common.js"></script>
+  <script src="plan.js"></script>
+</body>
+</html>

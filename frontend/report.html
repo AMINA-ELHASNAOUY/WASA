@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>抱佛脚自习室 · Report card</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="report">
+  <main class="wrap">
+    <section class="report paper panel">
+      <h1>成绩单</h1>
+      <p class="muted">REPORT CARD</p>
+      <p id="grade" class="grade">--</p>
+      <p id="summary"></p>
+      <h2>Topics done</h2><ul id="done"></ul>
+      <h2>Weak points</h2><ul id="weak"></ul>
+      <div class="dialog"><span class="name-tag">陈老师</span><p id="teacher"></p></div>
+      <h2>Tips</h2><ul id="tips"></ul>
+      <div class="stamp" aria-hidden="true">✦ PASSED ✦</div>
+    </section>
+    <div class="row">
+      <button type="button" id="again" class="btn btn-primary">Study again</button>
+      <button type="button" id="home" class="btn btn-ghost">Back to start</button>
+    </div>
+    <p class="footer">made with ☕ at TRAE Hackathon · SCU 2026</p>
+  </main>
+  <script src="api.js"></script>
+  <script src="common.js"></script>
+  <script src="report.js"></script>
+</body>
+</html>
