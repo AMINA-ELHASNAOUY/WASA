@@ -1,6 +1,6 @@
 // API client for 抱佛脚自习室. Set MOCK_MODE to false once the backend is running (F7).
 const API_BASE = "http://localhost:8000";
-const MOCK_MODE = true;
+const MOCK_MODE = false;
 
 async function postJson(path, body) {
   const res = await fetch(API_BASE + path, {
