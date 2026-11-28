@@ -4,6 +4,10 @@ TRAE on Campus @ SCU Hackathon · Track 1 学习搭子
 
 An emergency study plan for students with an exam in a few hours. It builds a school-style timetable (classes, bells, breaks), and an AI teacher and two AI classmates study with you. The full team plan is in `docs/Baofojiao_Team_Prompts.docx`.
 
+## Built with TRAE
+
+We build this project with TRAE as our AI coding tool. See `docs/TRAE-WORKFLOW.md` for the rules: every change gets a browser screenshot, and every change is checked against the feature map and the API contract.
+
 ## Branches
 
 | Branch | Owner | Contents |
@@ -32,3 +36,17 @@ The server prints its Wi-Fi address, so teammates can use it. Without an AI key 
 cd backend
 ../.venv-baofojiao/bin/python -m unittest discover tests
 ```
+
+## Run the whole app
+
+```bash
+# terminal 1: backend
+cd backend && ../../.venv-baofojiao/bin/python main.py      # or: python3 main.py after pip install -r requirements.txt
+
+# terminal 2: frontend (any static server)
+cd frontend && python3 -m http.server 5500                  # open http://localhost:5500
+```
+The frontend uses `API_BASE` from `frontend/api.js` (`http://localhost:8000`). For a second laptop on the same Wi-Fi, change it to the IP the backend prints.
+
+- Press **D** in the classroom for demo speed (1 minute of study per second).
+- Without an AI key, the characters use scripted lines that still follow the phase and the message.
