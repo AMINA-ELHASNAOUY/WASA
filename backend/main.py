@@ -35,7 +35,7 @@ def home():
         "name": "抱佛脚自习室 API",
         "health": "/health",
         "docs": "/docs",
-        "app": "The study room page runs separately: open http://localhost:3000 (see README).",
+        "app": "The study room page runs separately: open http://localhost:5500 (see README).",
     }
 
 

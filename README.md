@@ -47,10 +47,10 @@ Open **http://localhost:8000/docs** — you must see **four endpoints**:
 
 ```bash
 cd frontend
-python -m http.server 3000
+python -m http.server 5500
 ```
 
-Open **http://localhost:3000** (the Setup page). The frontend calls the backend at
+Open **http://localhost:5500** (the Setup page). The frontend calls the backend at
 `http://localhost:8000` (`API_BASE` in `frontend/js/api.js`, `MOCK_MODE = false`),
 so run both on the same laptop.
 
