@@ -1,96 +1,111 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>抱佛脚自习室 · Welcome</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>抱佛脚自习室 · Last-Minute Study Room</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body data-page="setup">
-  <main class="wrap">
+<body class="page-soft">
+  <main class="shell center">
+    <section class="glass setup-card" aria-labelledby="t">
+      <div class="woodbar">自习室.exe<span class="dots-deco"><i></i><i></i><i></i></span></div>
+      <div class="eyebrow">After-school study room</div>
+      <h1 class="title" id="t">抱佛脚自习室<span class="en">Exam soon? Not ready? Come study with us.</span></h1>
+      <div class="accent-line"></div>
 
-    <!-- Step 0: welcome -->
-    <section id="welcome" class="panel title-screen">
-      <svg class="grass-block" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="0" y="0" width="16" height="5" fill="#5d8a3a"/><rect x="0" y="5" width="16" height="11" fill="#8b5a2b"/>
-        <rect x="2" y="7" width="2" height="2" fill="#73482a"/><rect x="9" y="10" width="2" height="2" fill="#73482a"/><rect x="5" y="12" width="2" height="1" fill="#73482a"/>
-      </svg>
-      <h1>抱佛脚自习室</h1>
-      <p class="lead">Welcome, SCU student.</p>
-      <p class="muted">Exam soon and not ready? Make a plan for today and study with the room.</p>
-      <button type="button" id="start" class="btn btn-primary btn-wide">Start</button>
+      <nav class="steps" aria-label="Progress">
+        <div class="step-dot active" data-dot="1"><i>1</i><span>Character</span></div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-dot="2"><i>2</i><span>Name</span></div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-dot="3"><i>3</i><span>Your exam</span></div>
+      </nav>
+
+      <!-- STEP 1: character -->
+      <div class="step show" data-step="1">
+        <p class="h2">Who's studying tonight?</p>
+        <p class="sub">Pick the student who will sit at the desk.</p>
+        <div class="choices">
+          <button class="choice" data-char="girl" type="button">
+            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#3c2610" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+            <div class="avatar lg" data-avatar="girl"></div>
+            <b>女生</b><small>Girl</small>
+          </button>
+          <button class="choice" data-char="boy" type="button">
+            <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#3c2610" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+            <div class="avatar lg" data-avatar="boy"></div>
+            <b>男生</b><small>Boy</small>
+          </button>
+        </div>
+        <div class="actions">
+          <span class="hint">You can change this later.</span>
+          <button class="btn" id="next1" type="button" disabled>Next
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+
+      <!-- STEP 2: name -->
+      <div class="step" data-step="2">
+        <div class="speech">
+          <div class="avatar md" data-avatar="teacher"></div>
+          <div class="bubble-teacher">
+            <div class="who">陈老师 · Teacher</div>
+            <p id="welcome" class="typing-caret"></p>
+          </div>
+        </div>
+        <label class="field"><span>Your name</span>
+          <input class="input" id="name" maxlength="16" autocomplete="off" placeholder="e.g. Salma" />
+        </label>
+        <div class="actions">
+          <button class="btn btn-ghost" data-back="1" type="button">Back</button>
+          <button class="btn" id="next2" type="button" disabled>Next
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+
+      <!-- STEP 3: exam -->
+      <div class="step" data-step="3">
+        <div class="row">
+          <label class="field"><span>Subject</span>
+            <input class="input" id="subject" placeholder="e.g. Data Structures" />
+          </label>
+          <label class="field"><span>Time until the exam</span>
+            <div style="display:flex; gap:8px">
+              <input class="input" id="hours" type="number" min="1" max="72" step="1" value="6" style="flex:1" />
+              <select class="select" id="unit" style="width:120px"><option value="h">hours</option><option value="d">days</option></select>
+            </div>
+          </label>
+        </div>
+        <label class="field"><span>Topics — one per line</span>
+          <textarea class="textarea" id="topics" placeholder="Linked lists&#10;Trees&#10;Sorting algorithms"></textarea>
+        </label>
+        <div id="topicList" class="topic-list" aria-live="polite"></div>
+        <div class="actions">
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <button class="btn btn-ghost" data-back="2" type="button">Back</button>
+            <button class="btn btn-ghost" id="example" type="button">Try example</button>
+          </div>
+          <button class="btn btn-lg" id="save" type="button" disabled>救救我
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
     </section>
-
-    <!-- Step 1: who you are -->
-    <section id="who" class="panel" hidden>
-      <p class="steps">Step 1 of 2 · Who are you?</p>
-      <h2>Gender</h2>
-      <div class="cards">
-        <button type="button" class="card-pick" data-gender="female"><img src="images/avatar-female.svg" alt="" class="pixel"><span>Female</span></button>
-        <button type="button" class="card-pick" data-gender="male"><img src="images/avatar-male.svg" alt="" class="pixel"><span>Male</span></button>
-        <button type="button" class="card-pick" data-gender="other"><img src="images/avatar-neutral.svg" alt="" class="pixel"><span>Prefer not to say</span></button>
-      </div>
-      <label for="name">Your name</label>
-      <input id="name" type="text" maxlength="12" autocomplete="off" placeholder="e.g. Salma">
-      <div class="row">
-        <button type="button" id="back1" class="btn btn-ghost">Back</button>
-        <button type="button" id="next1" class="btn btn-primary" disabled>Next</button>
-      </div>
-    </section>
-
-    <!-- Step 2: course and daily plan setup -->
-    <section id="course" class="panel" hidden>
-      <p class="steps">Step 2 of 2 · Set up today's plan</p>
-
-      <label for="course-select">Course</label>
-      <select id="course-select"></select>
-      <input id="course-custom" type="text" placeholder="Course name" hidden>
-
-      <div class="grid2">
-        <div>
-          <label for="exam-type">Exam type</label>
-          <select id="exam-type">
-            <option value="quiz">Quiz</option>
-            <option value="midterm">Midterm</option>
-            <option value="final">Final</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-        <div>
-          <label for="goal">Goal</label>
-          <select id="goal">
-            <option value="pass">Pass</option>
-            <option value="good">Good grade</option>
-            <option value="excellent">Excellent</option>
-          </select>
-        </div>
-        <div>
-          <label for="style">Study style</label>
-          <select id="style">
-            <option value="focused">Focused (fewer, deeper topics)</option>
-            <option value="steady">Steady (spread the time)</option>
-          </select>
-        </div>
-        <div>
-          <label for="hours">Hours left before the exam</label>
-          <input id="hours" type="number" min="0.5" step="0.5" value="6">
-        </div>
-      </div>
-
-      <label>Topics and how confident you feel</label>
-      <div id="ratings" class="ratings"></div>
-
-      <div class="row">
-        <button type="button" id="back2" class="btn btn-ghost">Back</button>
-        <button type="button" id="build" class="btn btn-primary">Build my plan</button>
-      </div>
-      <p id="loading" class="muted" hidden>Planning your day…</p>
-      <p id="error" class="error" role="alert" hidden></p>
-    </section>
-
   </main>
-  <script src="api.js"></script>
-  <script src="common.js"></script>
-  <script src="setup.js"></script>
+
+  <div class="loading" id="loading" role="status">
+    <div class="glass loading-card">
+      <div class="woodbar">loading…<span class="dots-deco"><i></i><i></i><i></i></span></div>
+      <div class="avatar md" data-avatar="teacher" style="margin:0 auto 12px"></div>
+      <p class="h2">Writing your timetable…</p>
+      <div class="load-bar"><span></span></div>
+      <p id="loadingLine">陈老师 is deciding what matters most.</p>
+    </div>
+  </div>
+
+  <script src="js/avatars.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/setup.js"></script>
 </body>
 </html>

@@ -1,37 +1,54 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>抱佛脚自习室 · Timetable</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>今日课程表 · 抱佛脚自习室</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body data-page="plan">
-  <main class="wrap">
-    <header class="hud panel">
-      <span id="hud-avatar"></span>
-      <span id="hud-name"></span>
-      <span id="hud-subject" class="muted"></span>
-      <span id="hud-countdown" class="tag"></span>
+<body class="page-soft">
+  <main class="shell">
+    <header class="glass topbar">
+      <div class="who-chip">
+        <div class="avatar" id="meAvatar"></div>
+        <div style="min-width:0"><b id="meName"></b><small id="meSubject"></small></div>
+      </div>
+      <div class="countdown">EXAM IN <strong id="countdown">--:--:--</strong></div>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="go('index.html')">Edit</button>
     </header>
-    <h1>今日课程表 <small>TODAY'S TIMETABLE</small></h1>
 
-    <section class="priorities">
-      <div class="box must"><h2>必须学</h2><p class="muted">MUST STUDY</p><ul id="must"></ul></div>
-      <div class="box quick"><h2>快速复习</h2><p class="muted">QUICK REVIEW</p><ul id="quick"></ul></div>
-      <div class="box skip"><h2>先跳过</h2><p class="muted">SKIP</p><ul id="skip"></ul></div>
-    </section>
+    <div class="plan-wrap">
+      <section class="glass plan-head">
+        <div class="avatar lg" id="teacherAvatar"></div>
+        <div class="note">
+          <div class="bubble-teacher"><div class="who">陈老师 · Teacher</div><p id="teacherNote"></p></div>
+        </div>
+      </section>
 
-    <section class="panel board">
-      <h2>Timetable</h2>
-      <ol id="timetable" class="timetable"></ol>
-    </section>
+      <section class="glass prio">
+        <div class="woodbar">Priorities · 先学什么<span class="dots-deco"><i></i><i></i><i></i></span></div>
+        <div class="prio-grid">
+          <div class="prio-col must"><div class="head"><h4>必须学</h4><div class="en">Must study</div></div><ul id="must"></ul></div>
+          <div class="prio-col quick"><div class="head"><h4>快速复习</h4><div class="en">Quick review</div></div><ul id="quick"></ul></div>
+          <div class="prio-col skip"><div class="head"><h4>先跳过</h4><div class="en">Skip for now</div></div><ul id="skip"></ul></div>
+        </div>
+      </section>
 
-    <div class="dialog"><span class="name-tag">陈老师</span><p id="teacher-note"></p></div>
-    <button type="button" id="enter" class="btn btn-primary">进入教室 ▶ ENTER CLASSROOM</button>
+      <section class="glass timetable">
+        <div class="woodbar">今日课程表 · Timetable<span class="dots-deco"><i></i><i></i><i></i></span></div>
+        <div class="paper tt" id="tt"></div>
+      </section>
+
+      <div class="plan-cta">
+        <button class="btn btn-lg" id="enter" type="button">进入教室 · Enter the classroom
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
   </main>
-  <script src="api.js"></script>
-  <script src="common.js"></script>
-  <script src="plan.js"></script>
+
+  <script src="js/avatars.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/plan.js"></script>
 </body>
 </html>
