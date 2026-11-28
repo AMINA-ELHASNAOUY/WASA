@@ -14,9 +14,16 @@ Request:
 {
   "subject": "Data Structures",
   "hoursLeft": 6,
-  "topics": [ { "name": "Trees", "level": "bad | ok | good" } ]
+  "topics": [ { "name": "Trees", "level": "bad | ok | good" } ],
+  "criteria": {
+    "course": "Data Structures (optional)",
+    "examType": "quiz | midterm | final | other (optional)",
+    "goal": "pass | good | excellent (optional)",
+    "style": "focused | steady (optional)"
+  }
 }
 ```
+`criteria` is optional. Unknown values are dropped, not rejected. The AI uses it when it sorts topics.
 Response:
 ```json
 {
