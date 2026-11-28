@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>抱佛脚自习室 · Setup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="setup">
+  <main class="wrap">
+    <h1>抱佛脚自习室</h1>
+    <p class="sub">Exam soon? Not ready? Come study with us.</p>
+    <p class="blink">▶ PRESS START</p>
+    <p id="steps" class="steps">1 CHARACTER ▸ 2 NAME ▸ 3 EXAM</p>
+
+    <section id="step1" class="panel">
+      <div class="cards">
+        <button type="button" class="polaroid char-card" data-char="girl"><img src="images/avatar-female.svg" alt="" class="pixel"><span class="tag">GIRL</span></button>
+        <button type="button" class="polaroid char-card" data-char="boy"><img src="images/avatar-male.svg" alt="" class="pixel"><span class="tag">BOY</span></button>
+      </div>
+      <p id="selected" class="muted"></p>
+      <button type="button" id="next1" class="btn btn-primary" disabled>NEXT ▶</button>
+    </section>
+
+    <section id="step2" class="panel" hidden>
+      <div class="dialog"><span class="name-tag">陈老师</span><p>Welcome to the study room! What should we call you?</p></div>
+      <label for="name">Name (max 12)</label>
+      <input id="name" type="text" maxlength="12" autocomplete="off">
+      <div class="row">
+        <button type="button" id="back2" class="btn btn-ghost">◀ BACK</button>
+        <button type="button" id="next2" class="btn btn-primary" disabled>NEXT ▶</button>
+      </div>
+    </section>
+
+    <section id="step3" class="panel taped-note" hidden>
+      <label for="subject">Subject</label>
+      <input id="subject" type="text" autocomplete="off">
+      <label for="hours">Hours left</label>
+      <input id="hours" type="number" min="0.5" step="0.5" value="6">
+      <label for="topics">Topics (one per line)</label>
+      <textarea id="topics" rows="6" placeholder="Trees&#10;Sorting&#10;Graphs"></textarea>
+      <button type="button" id="build" class="btn">Set ratings</button>
+      <div id="ratings"></div>
+      <div class="row">
+        <button type="button" id="example" class="btn btn-ghost">Try example</button>
+        <button type="button" id="rescue" class="btn btn-primary">救救我 ▶</button>
+      </div>
+      <p id="loading" class="muted" hidden>Preparing your timetable... ▓▓▓░░</p>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+  </main>
+  <script src="api.js"></script>
+  <script src="common.js"></script>
+  <script src="setup.js"></script>
+</body>
+</html>
