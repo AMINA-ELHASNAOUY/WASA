@@ -330,8 +330,8 @@ body.is-review .scene-tint { background: rgba(255, 183, 201, .15); }
 .report { width: min(560px, 100%); padding: 0 26px 24px; position: relative; max-height: 92vh; overflow: auto; }
 .report > .woodbar { margin: 0 -26px 16px; }
 .report .paper-inner { padding: 14px 18px; margin: 12px 0 16px; }
-.stamp { position: absolute; top: 80px; right: 20px; width: 72px; height: 72px; display: grid; place-items: center; align-content: center; text-align: center; color: var(--red); border: 5px solid var(--red); background: rgba(255, 255, 255, .7); transform: rotate(-10deg); font-size: 28px; font-weight: 700; line-height: 1; opacity: 0; animation: stamp .3s .4s steps(3) forwards; }
-.stamp small { display: block; font-size: 12px; letter-spacing: .15em; margin-top: 4px; }
+.stamp { position: absolute; top: 46px; right: 24px; width: 60px; height: 60px; display: grid; place-items: center; align-content: center; text-align: center; color: var(--red); border: 5px solid var(--red); background: rgba(255, 255, 255, .7); transform: rotate(-10deg); font-size: 22px; font-weight: 700; line-height: 1; opacity: 0; animation: stamp .3s .4s steps(3) forwards; }
+.stamp small { display: block; font-size: 9px; letter-spacing: .12em; margin-top: 4px; }
 @keyframes stamp { from { opacity: 0; transform: rotate(-10deg) scale(2); } to { opacity: 1; transform: rotate(-10deg) scale(1); } }
 .report h5 { margin: 12px 0 4px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--red-dark); }
 .report ul { margin: 0; padding-left: 18px; }
