@@ -18,6 +18,7 @@ SYSTEM_PROMPT = (
     "Topics done: {topics_done}. Weak points: {weak_points}. "
     "Give a fun, encouraging grade (like A- or B+), a 2-sentence summary, a warm teacherMessage (1-2 sentences telling them to rest "
     "and that they are more ready than they think), and 2-3 short last-minute tips focused on the weak points. "
+    "Address the student as 'you'. Do not use gendered pronouns (he, she, him, her). "
     "Reply in the student's language. "
     'Return ONLY JSON: {{"grade":"","summary":"","teacherMessage":"","tips":[]}}'
 )

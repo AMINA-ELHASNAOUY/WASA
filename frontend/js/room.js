@@ -49,7 +49,8 @@ function renderTime() {
   $("#boardTime").textContent = t; $("#mTime").textContent = t;
   $("#boardTime").classList.toggle("pulse", room.running && room.remaining <= 10);
   $("#bar").style.width = `${100 - (room.remaining / (p.minutes * 60)) * 100}%`;
-  $("#playLabel").textContent = room.running ? "Pause" : room.started ? "Resume" : "Start";
+  $("#playLabel").textContent = room.finished ? "Finished" : room.running ? "Pause" : room.started ? "Resume" : "Start";
+  $("#playBtn").disabled = !!room.finished;
 }
 function renderWeak() {
   const w = room.weakPoints;
@@ -158,6 +159,7 @@ function loop(now) {
 setInterval(save, 5000);
 
 $("#playBtn").onclick = () => {
+  if (room.finished) return;
   Sound.ensure();
   if (!room.started) { room.started = true; room.running = true; enterPeriod(true); }
   else room.running = !room.running;
@@ -183,7 +185,7 @@ async function finish() {
   Sound.bellEnd();
   banner("放学了", "That's the last bell");
   const r = await getReport({ playerName: player.name, subject: player.subject, topicsDone: room.done, weakPoints: room.weakPoints });
-  $("#stamp").innerHTML = `${esc(r.grade)}<small>PASSED</small>`;
+  $("#stamp").innerHTML = `${esc(r.grade)}<small>DONE</small>`;
   $("#reportTitle").textContent = `${player.name} · ${player.subject}`;
   $("#reportSummary").textContent = r.summary;
   $("#reportTopics").textContent = room.done.length ? room.done.join(" · ") : "—";
