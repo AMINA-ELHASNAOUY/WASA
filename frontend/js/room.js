@@ -130,9 +130,9 @@ function banner(title, sub) {
 function enterPeriod(first = false) {
   const p = cur(); renderPeriod(); renderTime();
   const ph = phaseOf(p);
-  if (ph === "class") { Sound.bellStart(); banner(`${p.period}`, `上课 · ${p.topic}`); talk(`[CLASS_START topic=${p.topic}]`, { system: true }); }
-  else if (ph === "review") { Sound.bellStart(); banner("考前复习", "Final review · weak points only"); talk("[REVIEW_START]", { system: true }); }
-  else { if (!first) Sound.bellEnd(); banner(p.type === "longBreak" ? "大课间" : "下课了", "Break time · stand up and stretch"); talk("[BREAK_START]", { system: true }); }
+  if (ph === "class") { Sound.bellStart(); banner(p.period, `${bi("Class", "上课")} · ${p.topic}`); talk(`[CLASS_START topic=${p.topic}]`, { system: true }); }
+  else if (ph === "review") { Sound.bellStart(); banner(bi("Final review", "考前复习"), bi("Weak points only", "只练薄弱点")); talk("[REVIEW_START]", { system: true }); }
+  else { if (!first) Sound.bellEnd(); banner(p.type === "longBreak" ? bi("Long break", "大课间") : bi("Break", "课间"), bi("Break time · stand up and stretch", "课间时间，站起来伸个懒腰")); talk("[BREAK_START]", { system: true }); }
   const s = { from: "system", text: `${p.period} · ${p.minutes} min` }; room.messages.push(s); addMsg(s);
   save();
 }
@@ -183,7 +183,7 @@ $("#weakBtn").onclick = () => { const c = $("#weakCard"); c.style.display = c.st
 async function finish() {
   room.running = false; room.finished = true; room.index = TT.length - 1; save();
   Sound.bellEnd();
-  banner("放学了", "That's the last bell");
+  banner(bi("School's out", "放学了"), bi("That's the last bell", "最后一声铃响了"));
   const r = await getReport({ playerName: player.name, subject: player.subject, topicsDone: room.done, weakPoints: room.weakPoints });
   $("#stamp").innerHTML = `${esc(r.grade)}<small>DONE</small>`;
   $("#reportTitle").textContent = `${player.name} · ${player.subject}`;
@@ -201,8 +201,8 @@ renderWeak(); renderPeriod(); renderTime();
 if (room.messages.length) room.messages.forEach((m) => addMsg(m, false));
 else {
   const hello = [
-    { from: "陈老师", text: `Welcome, ${player.name}. We have ${TT.filter((p) => p.type === "class").length} classes today, starting with ${TT[0].topic}. Press Start when you're ready — the bell will ring.` },
-    { from: "小迷", text: "I saved you the seat by the window. The light is nice today." },
+    { from: "陈老师", text: bi(`Welcome, ${player.name}. We have ${TT.filter((p) => p.type === "class").length} classes today, starting with ${TT[0].topic}. Press Start when you're ready — the bell will ring.`, `欢迎，${player.name}。今天有 ${TT.filter((p) => p.type === "class").length} 节课，从 ${TT[0].topic} 开始。准备好就按开始，铃声会响。`) },
+    { from: "小迷", text: bi("I saved you the seat by the window. The light is nice today.", "我给你留了窗边的座位，今天光线很好。") },
   ];
   hello.forEach((m, i) => setTimeout(() => { room.messages.push(m); addMsg(m); Sound.blip(); save(); }, 600 + i * 1600));
 }

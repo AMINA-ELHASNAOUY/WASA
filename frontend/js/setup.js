@@ -86,7 +86,7 @@ $("#save").onclick = async () => {
   store.set("player", player);
   store.del("room");
   $("#loading").classList.add("show");
-  const lines = ["陈老师 is deciding what matters most.", "小卷 is preparing quiz questions.", "小迷 is looking for a seat next to you."];
+  const lines = [bi("陈老师 is deciding what matters most.", "陈老师在决定什么最重要。"), bi("小卷 is preparing quiz questions.", "小卷在准备测验题。"), bi("小迷 is looking for a seat next to you.", "小迷在找你旁边的座位。")];
   let k = 0; const rot = setInterval(() => ($("#loadingLine").textContent = lines[++k % lines.length]), 700);
   try {
     const plan = await getPlan({ subject: player.subject, hoursLeft: player.hoursLeft, topics: player.topics });
