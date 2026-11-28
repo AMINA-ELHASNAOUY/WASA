@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Study Room</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="room">
+    <header class="topbar">
+      <h1>AI Study Room</h1>
+      <div id="stage-label" class="stage">Plan</div>
+    </header>
+
+    <div class="layout">
+      <section class="panel chat">
+        <div id="chars" class="characters"></div>
+        <div id="log" class="log" aria-live="polite"></div>
+        <form id="chat-form" class="chat-input">
+          <input id="chat-text" type="text" placeholder="Ask the teacher or reply here…" autocomplete="off">
+          <button type="submit">Send</button>
+        </form>
+      </section>
+
+      <aside class="side">
+        <section class="panel" id="stage-panel"></section>
+
+        <section class="panel plant">
+          <h2>Your plant</h2>
+          <div id="plant-emoji" class="plant-emoji">🌰</div>
+          <p id="plant-name" class="muted"></p>
+          <div class="meters">
+            <span>💧 <b id="water">0</b></span>
+            <span>☀️ <b id="sun">0</b></span>
+            <span>🔥 streak <b id="streak">0</b></span>
+          </div>
+          <div class="health"><div id="health-bar"></div></div>
+          <p class="muted" id="bonus-note"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
