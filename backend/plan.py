@@ -5,6 +5,7 @@ import json
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
+from lang import PROMPT_LANGUAGE, pick, resolve_lang
 from ai import ai_configured, call_ai_json
 
 router = APIRouter()
@@ -12,7 +13,10 @@ router = APIRouter()
 LEVELS = {"bad", "ok", "good"}
 PERIOD_NAMES = ["第一节", "第二节", "第三节", "第四节", "第五节", "第六节", "第七节", "第八节", "第九节", "第十节"]
 REVIEW_MINUTES = 15
-FALLBACK_NOTE = "先把最不会的内容学好，来不及的可以先跳过。Start with what you're weakest at; it's okay not to learn everything."
+FALLBACK_NOTE = {
+    "en": "Start with what you're weakest at; it's okay not to learn everything.",
+    "zh": "先把最不会的内容学好，来不及的可以先跳过。",
+}
 
 SYSTEM_PROMPT = (
     "You are 陈老师, a kind but realistic university teacher helping a student who has very little time before an exam. "
@@ -21,7 +25,6 @@ SYSTEM_PROMPT = (
     "- Put half-known topics into quickReview. "
     "- Put topics that are low-value or impossible in the time into skip. Be honest: with little time, skipping is necessary. "
     "- Write teacherNote: 1-2 short, warm, honest sentences telling them what to focus on and that it's okay not to learn everything. "
-    "Reply in English, unless the topics are written in Chinese, then reply in Chinese. "
     "Use the criteria you are given: a pass goal means focus on the core topics, a good or excellent goal means cover more, "
     "a focused style means fewer, deeper topics, a steady style means spread the time. "
     'Return ONLY JSON: {"mustStudy":[],"quickReview":[],"skip":[],"teacherNote":""}. Every topic must appear exactly once.'
@@ -54,7 +57,8 @@ def validate_plan_request(body) -> dict:
     if len(set(names)) != len(names):
         raise PlanInputError("Topic names must be unique.")
     subject = body.get("subject") if isinstance(body.get("subject"), str) else ""
-    return {"subject": subject.strip(), "hoursLeft": float(hours), "topics": clean, "criteria": clean_criteria(body.get("criteria"))}
+    lang = body.get("lang") if body.get("lang") in ("en", "zh", "both") else ""
+    return {"subject": subject.strip(), "hoursLeft": float(hours), "topics": clean, "criteria": clean_criteria(body.get("criteria")), "lang": lang}
 
 
 EXAM_TYPES = {"quiz", "midterm", "final", "other"}
@@ -95,7 +99,7 @@ def valid_triage(ai: dict | None, names: list) -> dict | None:
         return None
     if sorted(x for b in buckets for x in b) != sorted(names):
         return None
-    note = ai.get("teacherNote") if isinstance(ai.get("teacherNote"), str) and ai.get("teacherNote").strip() else FALLBACK_NOTE
+    note = ai.get("teacherNote") if isinstance(ai.get("teacherNote"), str) and ai.get("teacherNote").strip() else FALLBACK_NOTE["en"]
     return {"mustStudy": buckets[0], "quickReview": buckets[1], "skip": buckets[2], "teacherNote": note}
 
 
@@ -139,6 +143,7 @@ def build_timetable(hours_left: float, must: list, quick: list) -> list:
 def make_plan(body) -> dict:
     data = validate_plan_request(body)
     names = [t["name"] for t in data["topics"]]
+    lang = resolve_lang(data["lang"], " ".join(names))
 
     triage = None
     if ai_configured():
@@ -157,13 +162,13 @@ def make_plan(body) -> dict:
             ensure_ascii=False,
         )
         try:
-            triage = valid_triage(call_ai_json(SYSTEM_PROMPT, user_content), names)
+            triage = valid_triage(call_ai_json(SYSTEM_PROMPT + " " + PROMPT_LANGUAGE[lang], user_content), names)
         except Exception:
             triage = None  # any AI problem falls back to the simple rule
 
     if triage is None:
         must, quick, skip = triage_fallback(data["topics"])
-        note = FALLBACK_NOTE
+        note = pick(FALLBACK_NOTE, lang)
     else:
         must, quick, skip, note = triage["mustStudy"], triage["quickReview"], triage["skip"], triage["teacherNote"]
 

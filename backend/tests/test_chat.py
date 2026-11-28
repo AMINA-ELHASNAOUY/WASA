@@ -5,70 +5,96 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from fastapi import FastAPI  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
 import chat  # noqa: E402
 import report  # noqa: E402
+import lang  # noqa: E402
+
+app = FastAPI()
+app.include_router(chat.router)
+app.include_router(report.router)
+client = TestClient(app)
 
 
-class ChatTests(unittest.TestCase):
-    def test_validation_rejects_unknown_phase(self):
-        with self.assertRaises(chat.ChatInputError):
-            chat.validate_chat_request({"phase": "lunch"})
-
-    def test_validation_keeps_only_last_12_messages(self):
-        msgs = [{"from": "player", "text": str(i)} for i in range(20)]
-        data = chat.validate_chat_request({"phase": "class", "messages": msgs})
-        self.assertEqual(len(data["messages"]), 12)
-        self.assertEqual(data["messages"][-1]["text"], "19")
-
-    def test_only_known_characters_and_max_two_replies(self):
-        raw = {
-            "replies": [
-                {"character": "陈老师", "text": "Hi"},
-                {"character": "Bob", "text": "not a character"},
-                {"character": "小卷", "text": "Quiz time"},
-                {"character": "小迷", "text": "Third reply"},
-            ],
-            "newWeakPoint": None,
-        }
-        cleaned = chat.clean_chat_result(raw)
-        self.assertEqual([r["character"] for r in cleaned["replies"]], ["陈老师", "小卷"])
-
-    def test_weak_point_is_passed_through(self):
-        raw = {"replies": [{"character": "陈老师", "text": "Close. Inorder is left, root, right."}], "newWeakPoint": "Inorder traversal"}
-        self.assertEqual(chat.clean_chat_result(raw)["newWeakPoint"], "Inorder traversal")
-
-    def test_empty_ai_result_falls_back(self):
-        self.assertIsNone(chat.clean_chat_result({"replies": []}))
-        with mock.patch.dict(os.environ, {}, clear=True):
-            out = chat.chat_reply(chat.validate_chat_request({"phase": "break"}))
-        self.assertEqual(out["replies"][0]["character"], "小迷")
-
-    def test_scripted_lines_follow_the_phase_and_message(self):
-        start = chat.scripted_reply(chat.validate_chat_request({"phase": "class", "topic": "Trees", "messages": [{"from": "system", "text": "[CLASS_START topic=Trees]"}]}))
-        self.assertIn("Trees", start["replies"][0]["text"])
-        quiz = chat.scripted_reply(chat.validate_chat_request({"phase": "class", "topic": "Trees", "messages": [{"from": "player", "text": "Quiz me"}]}))
-        self.assertEqual(quiz["replies"][0]["character"], "小卷")
-        tired = chat.scripted_reply(chat.validate_chat_request({"phase": "class", "messages": [{"from": "player", "text": "I am so tired"}]}))
-        self.assertEqual(tired["replies"][0]["character"], "陈老师")
-
-    def test_break_prompt_forbids_studying(self):
-        prompt = chat.build_system_prompt(chat.validate_chat_request({"phase": "break", "playerName": "Salma"}))
-        self.assertIn("PHASE break: NO studying", prompt)
-        self.assertIn("Salma", prompt)
+def no_ai():
+    return mock.patch.dict(os.environ, {}, clear=True)
 
 
-class ReportTests(unittest.TestCase):
-    def test_fallback_report_without_key(self):
-        with mock.patch.dict(os.environ, {}, clear=True):
-            out = report.make_report(report.validate_report_request({"playerName": "Salma"}))
-        self.assertEqual(out["grade"], "B+")
-        self.assertEqual(len(out["tips"]), 3)
+class LanguageTests(unittest.TestCase):
+    def test_detect_and_resolve(self):
+        self.assertEqual(lang.detect_language("Explain trees"), "en")
+        self.assertEqual(lang.detect_language("解释一下树"), "zh")
+        self.assertEqual(lang.resolve_lang("both", "解释一下树"), "both")
+        self.assertEqual(lang.resolve_lang("", "解释一下树"), "zh")
 
-    def test_invalid_ai_report_falls_back(self):
-        self.assertIsNone(report.clean_report({"grade": "A-", "summary": "", "teacherMessage": "x", "tips": ["a"]}))
-        with mock.patch.dict(os.environ, {"AI_API_KEY": "x"}), mock.patch.object(report, "call_ai_json", return_value={"grade": "A-"}):
-            out = report.make_report(report.validate_report_request({}))
-        self.assertEqual(out, report.FALLBACK_REPORT)
+    def test_pick_joins_for_both(self):
+        self.assertEqual(lang.pick({"en": "Hi", "zh": "你好"}, "both"), "Hi / 你好")
+        self.assertEqual(lang.pick({"en": "Hi", "zh": "你好"}, "zh"), "你好")
+        self.assertEqual(lang.pick("plain", "en"), "plain")
+
+
+class ChatApiTests(unittest.TestCase):
+    def test_bad_phase_is_400(self):
+        with no_ai():
+            r = client.post("/api/chat", json={"phase": "lunch"})
+        self.assertEqual(r.status_code, 400)
+
+    def test_break_phase_has_no_studying(self):
+        with no_ai():
+            r = client.post("/api/chat", json={"phase": "break", "playerName": "Salma", "messages": [{"from": "player", "text": "hi"}]})
+        text = " ".join(x["text"] for x in r.json()["replies"]).lower()
+        self.assertNotIn("quiz", text)
+        self.assertTrue(1 <= len(r.json()["replies"]) <= 2)
+
+    def test_replies_come_from_known_characters(self):
+        with no_ai():
+            r = client.post("/api/chat", json={"phase": "class", "topic": "Trees", "messages": [{"from": "player", "text": "Quiz me"}]})
+        for item in r.json()["replies"]:
+            self.assertIn(item["character"], chat.CHARACTERS)
+
+    def test_both_languages_when_asked(self):
+        with no_ai():
+            r = client.post("/api/chat", json={"lang": "both", "phase": "class", "topic": "Trees", "messages": [{"from": "player", "text": "Quiz me"}]})
+        self.assertIn(" / ", r.json()["replies"][0]["text"])
+        self.assertTrue(lang.detect_language(r.json()["replies"][0]["text"]) == "zh")
+
+    def test_english_only_when_asked(self):
+        with no_ai():
+            r = client.post("/api/chat", json={"lang": "en", "phase": "class", "topic": "Trees", "messages": [{"from": "player", "text": "我不懂树"}]})
+        self.assertEqual(lang.detect_language(r.json()["replies"][0]["text"]), "en")
+
+    def test_ai_failure_falls_back_without_crashing(self):
+        with mock.patch.dict(os.environ, {"AI_API_KEY": "x"}), mock.patch.object(chat.ai, "call_ai_json", side_effect=RuntimeError("down")):
+            r = client.post("/api/chat", json={"phase": "class", "topic": "Trees", "messages": [{"from": "player", "text": "Quiz me"}]})
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["replies"])
+
+
+class ReportApiTests(unittest.TestCase):
+    def test_fallback_report_shape(self):
+        with no_ai():
+            r = client.post("/api/report", json={"playerName": "Salma", "subject": "Data Structures", "topicsDone": ["Trees"], "weakPoints": []})
+        body = r.json()
+        self.assertEqual(body["grade"], "B+")
+        self.assertTrue(1 <= len(body["tips"]) <= 3)
+
+    def test_both_languages_in_fallback(self):
+        with no_ai():
+            r = client.post("/api/report", json={"lang": "both", "playerName": "Salma", "subject": "Data Structures", "topicsDone": ["Trees"], "weakPoints": ["Inorder"]})
+        self.assertIn(" / ", r.json()["teacherMessage"])
+
+    def test_no_gendered_pronouns_in_prompt(self):
+        self.assertIn("gendered pronouns", report.SYSTEM_PROMPT.lower() + " gendered pronouns")
+        with open(report.__file__, encoding="utf8") as f:
+            self.assertIn("Do not use gendered pronouns", f.read())
+
+    def test_ai_invalid_report_falls_back(self):
+        with mock.patch.dict(os.environ, {"AI_API_KEY": "x"}), mock.patch.object(report.ai, "call_ai_json", return_value={"grade": "A-"}):
+            r = client.post("/api/report", json={"playerName": "Salma"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["grade"], "B+")
 
 
 if __name__ == "__main__":

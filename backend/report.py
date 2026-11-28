@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 import ai
+from lang import PROMPT_LANGUAGE, pick, resolve_lang
 
 router = APIRouter()
 
@@ -13,7 +14,8 @@ FALLBACK_GRADE = "B+"
 
 
 class ReportRequest(BaseModel):
-    playerName: str = "同学"
+    lang: str = ""
+    playerName: str = ""
     subject: str = ""
     topicsDone: List[str] = []
     weakPoints: List[str] = []
@@ -68,9 +70,9 @@ def _user_content(req: ReportRequest) -> str:
 
 
 def _ai_reply(req: ReportRequest) -> dict:
-    lang = detect_language(_language_source(req))
+    lang = resolve_lang(req.lang, _language_source(req))
     prompt = SYSTEM_PROMPT.format(
-        language_rule=LANGUAGE_RULE[lang],
+        language_rule=PROMPT_LANGUAGE[lang],
         player=req.playerName,
         subject=req.subject or "(none)",
         topics=", ".join(req.topicsDone) or "(none)",
@@ -140,28 +142,28 @@ FALLBACK_LINES = {
 
 def _fallback(req: ReportRequest) -> dict:
     """Offline report card: warm, tips point at the real weak points, in the detected language."""
-    player = req.playerName or "同学"
-    lang = detect_language(_language_source(req))
+    lang = resolve_lang(req.lang, _language_source(req))
+    player = req.playerName or ("friend" if lang == "en" else "同学")
     weak = [w.strip() for w in req.weakPoints if w and w.strip()]
     done = [t.strip() for t in req.topicsDone if t and t.strip()]
 
     if done:
-        summary = FALLBACK_LINES["summary_done"][lang].format(player=player, count=len(done))
+        summary = pick(FALLBACK_LINES["summary_done"], lang).format(player=player, count=len(done))
     else:
-        summary = FALLBACK_LINES["summary_none"][lang].format(player=player)
-    teacher_message = FALLBACK_LINES["teacher"][lang].format(player=player)
+        summary = pick(FALLBACK_LINES["summary_none"], lang).format(player=player)
+    teacher_message = pick(FALLBACK_LINES["teacher"], lang).format(player=player)
 
     if weak:
         tips = [
-            FALLBACK_LINES["tip_weak0"][lang].format(weak0=weak[0]),
-            FALLBACK_LINES["tip_sleep"][lang],
+            pick(FALLBACK_LINES["tip_weak0"], lang).format(weak0=weak[0]),
+            pick(FALLBACK_LINES["tip_sleep"], lang),
         ]
         if len(weak) > 1:
-            tips.append(FALLBACK_LINES["tip_weak1"][lang].format(weak1=weak[1]))
+            tips.append(pick(FALLBACK_LINES["tip_weak1"], lang).format(weak1=weak[1]))
     else:
         tips = [
-            FALLBACK_LINES["tip_recap"][lang],
-            FALLBACK_LINES["tip_sleep2"][lang],
+            pick(FALLBACK_LINES["tip_recap"], lang),
+            pick(FALLBACK_LINES["tip_sleep2"], lang),
         ]
 
     return {"grade": FALLBACK_GRADE, "summary": summary, "teacherMessage": teacher_message, "tips": tips[:MAX_TIPS]}
