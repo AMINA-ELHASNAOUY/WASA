@@ -29,6 +29,16 @@ async def log_requests(request: Request, call_next):
     return response
 
 
+@app.get("/")
+def home():
+    return {
+        "name": "抱佛脚自习室 API",
+        "health": "/health",
+        "docs": "/docs",
+        "app": "The study room page runs separately: open http://localhost:5500 (see README).",
+    }
+
+
 @app.get("/health")
 def health():
     return {"ok": True}
