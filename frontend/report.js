@@ -4,6 +4,7 @@ if (requireState([KEYS.player])) {
   const weak = load(KEYS.weak, []);
   getReport({ playerName: player.name, subject: player.subject, topicsDone: done, weakPoints: weak })
     .then((r) => {
+      document.getElementById("loading").hidden = true;
       document.getElementById("grade").textContent = r.grade;
       document.getElementById("summary").textContent = r.summary;
       document.getElementById("teacher").textContent = r.teacherMessage;
@@ -12,6 +13,7 @@ if (requireState([KEYS.player])) {
       document.getElementById("tips").replaceChildren(...r.tips.map((t) => el("li", { textContent: t })));
     })
     .catch(() => {
+      document.getElementById("loading").hidden = true;
       document.getElementById("teacher").textContent = "The connection dropped. Refresh to try again.";
     });
   document.getElementById("again").onclick = () => (window.location.href = "plan.html");
