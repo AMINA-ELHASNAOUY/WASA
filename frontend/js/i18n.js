@@ -21,6 +21,7 @@ const I18N_PAIRS = [
   ["Lost", "很陌生"], ["Shaky", "有点懂"], ["Solid", "很熟"],
   ["Period 1", "第一节"], ["Period 2", "第二节"], ["Period 3", "第三节"], ["Period 4", "第四节"], ["Period 5", "第五节"],
   ["Period 6", "第六节"], ["Period 7", "第七节"], ["Period 8", "第八节"], ["Period 9", "第九节"], ["Period 10", "第十节"],
+  ["Music", "音乐"], ["on", "开"], ["off", "关"],
   ["Send", "发送"], ["Explain it again", "再讲一遍"], ["Quiz me", "考考我"],
   ["Let me explain to 小迷", "我来讲给小迷听"], ["I'm tired", "我累了"],
   ["Ask, answer, or explain…", "提问、回答或讲解…"], ["Study group chat", "自习小组聊天"],

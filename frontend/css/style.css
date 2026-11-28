@@ -387,3 +387,23 @@ body.is-review .scene-tint { background: rgba(255, 183, 201, .15); }
 }
 .lang-switch:hover { background: #ffe9a8; }
 .lang-switch:focus-visible { outline: 3px solid #e8a33d; outline-offset: 2px; }
+
+/* Music button (bottom-left, every page) */
+.music-toggle {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  z-index: 999;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 12px;
+  font: 600 14px/1 system-ui, -apple-system, "PingFang SC", sans-serif;
+  background: #fff8e1;
+  color: #3b2a1a;
+  border: 3px solid #3b2a1a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.music-toggle[aria-pressed="true"] { background: #d8efc4; }
+.music-toggle:focus-visible { outline: 3px solid #e8a33d; outline-offset: 2px; }

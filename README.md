@@ -86,6 +86,14 @@ cd backend
 python -m unittest discover tests
 ```
 
+## Demo video
+
+`demo/demo.mp4` (42 seconds): setup, the AI plan, a classroom question, a break, the report card, and the English-only mode.
+
+## Music
+
+Background music is in `frontend/music/study-loop.mp3`: a 40-second loop generated for this project as a placeholder. Replace it with your own track by adding the file to `frontend/music/` and listing it in `frontend/js/music.js`. The ♪ button in the bottom-left corner plays and pauses it, and remembers the choice in the browser.
+
 ## Repo layout
 
 ```
