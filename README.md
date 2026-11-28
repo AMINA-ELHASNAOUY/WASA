@@ -37,6 +37,22 @@ cd backend
 ../.venv-baofojiao/bin/python -m unittest discover tests
 ```
 
+## Run the backend (one command)
+
+```bash
+cd backend
+./run.sh
+```
+It creates the Python environment on the first run and starts the API on port 8000. Check it at http://localhost:8000/health.
+
+## Languages
+
+Everything is in Chinese and English. The 中 · EN button in the corner switches between English and Chinese, or shows both (the default). The AI replies follow the same choice, sent as `lang` with the plan, chat and report requests (`en`, `zh` or `both`).
+
+## Music (later)
+
+`frontend/js/music.js` holds an empty `PLAYLIST`. Add tracks there when the music is ready. Nothing plays yet.
+
 ## Run the whole app
 
 ```bash
