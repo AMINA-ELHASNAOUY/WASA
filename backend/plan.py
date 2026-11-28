@@ -22,6 +22,8 @@ SYSTEM_PROMPT = (
     "- Put topics that are low-value or impossible in the time into skip. Be honest: with little time, skipping is necessary. "
     "- Write teacherNote: 1-2 short, warm, honest sentences telling them what to focus on and that it's okay not to learn everything. "
     "Reply in the same language the topics are written in. "
+    "Use the criteria you are given: a pass goal means focus on the core topics, a good or excellent goal means cover more, "
+    "a focused style means fewer, deeper topics, a steady style means spread the time. "
     'Return ONLY JSON: {"mustStudy":[],"quickReview":[],"skip":[],"teacherNote":""}. Every topic must appear exactly once.'
 )
 
@@ -52,7 +54,28 @@ def validate_plan_request(body) -> dict:
     if len(set(names)) != len(names):
         raise PlanInputError("Topic names must be unique.")
     subject = body.get("subject") if isinstance(body.get("subject"), str) else ""
-    return {"subject": subject.strip(), "hoursLeft": float(hours), "topics": clean}
+    return {"subject": subject.strip(), "hoursLeft": float(hours), "topics": clean, "criteria": clean_criteria(body.get("criteria"))}
+
+
+EXAM_TYPES = {"quiz", "midterm", "final", "other"}
+GOALS = {"pass", "good", "excellent"}
+STYLES = {"focused", "steady"}
+
+
+def clean_criteria(raw) -> dict:
+    """Optional course criteria the AI uses when it plans. Unknown values are dropped, never an error."""
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    if raw.get("examType") in EXAM_TYPES:
+        out["examType"] = raw["examType"]
+    if raw.get("goal") in GOALS:
+        out["goal"] = raw["goal"]
+    if raw.get("style") in STYLES:
+        out["style"] = raw["style"]
+    if isinstance(raw.get("course"), str) and raw["course"].strip():
+        out["course"] = raw["course"].strip()[:80]
+    return out
 
 
 def triage_fallback(topics: list) -> tuple:
@@ -120,7 +143,17 @@ def make_plan(body) -> dict:
     triage = None
     if ai_configured():
         user_content = json.dumps(
-            {"subject": data["subject"], "hoursLeft": data["hoursLeft"], "topics": data["topics"]},
+            {
+                "course": data["criteria"].get("course") or data["subject"],
+                "subject": data["subject"],
+                "hoursLeft": data["hoursLeft"],
+                "topics": data["topics"],
+                "criteria": {
+                    "examType": data["criteria"].get("examType", "unspecified"),
+                    "goal": data["criteria"].get("goal", "pass"),
+                    "style": data["criteria"].get("style", "steady"),
+                },
+            },
             ensure_ascii=False,
         )
         try:

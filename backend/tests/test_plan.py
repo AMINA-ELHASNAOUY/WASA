@@ -54,6 +54,15 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(entries[0]["period"], "第一节")
         self.assertEqual(entries[1]["period"], "课间")
 
+    def test_criteria_are_kept_when_valid_and_dropped_when_not(self):
+        out = plan.validate_plan_request({
+            "hoursLeft": 2,
+            "topics": [{"name": "A", "level": "ok"}],
+            "criteria": {"examType": "final", "goal": "hacker", "style": "focused", "course": "Data Structures"},
+        })
+        self.assertEqual(out["criteria"], {"examType": "final", "style": "focused", "course": "Data Structures"})
+        self.assertEqual(plan.validate_plan_request({"hoursLeft": 2, "topics": [{"name": "A", "level": "ok"}]})["criteria"], {})
+
     def test_invalid_input_is_rejected(self):
         bad_inputs = [
             {"hoursLeft": 0, "topics": [{"name": "A", "level": "ok"}]},
