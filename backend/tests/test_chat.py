@@ -41,7 +41,15 @@ class ChatTests(unittest.TestCase):
         self.assertIsNone(chat.clean_chat_result({"replies": []}))
         with mock.patch.dict(os.environ, {}, clear=True):
             out = chat.chat_reply(chat.validate_chat_request({"phase": "break"}))
-        self.assertEqual(out["replies"], [chat.FALLBACK_REPLY])
+        self.assertEqual(out["replies"][0]["character"], "小迷")
+
+    def test_scripted_lines_follow_the_phase_and_message(self):
+        start = chat.scripted_reply(chat.validate_chat_request({"phase": "class", "topic": "Trees", "messages": [{"from": "system", "text": "[CLASS_START topic=Trees]"}]}))
+        self.assertIn("Trees", start["replies"][0]["text"])
+        quiz = chat.scripted_reply(chat.validate_chat_request({"phase": "class", "topic": "Trees", "messages": [{"from": "player", "text": "Quiz me"}]}))
+        self.assertEqual(quiz["replies"][0]["character"], "小卷")
+        tired = chat.scripted_reply(chat.validate_chat_request({"phase": "class", "messages": [{"from": "player", "text": "I am so tired"}]}))
+        self.assertEqual(tired["replies"][0]["character"], "陈老师")
 
     def test_break_prompt_forbids_studying(self):
         prompt = chat.build_system_prompt(chat.validate_chat_request({"phase": "break", "playerName": "Salma"}))

@@ -10,7 +10,6 @@ CHARACTERS = {"陈老师", "小卷", "小迷"}
 PHASES = {"class", "break", "review"}
 MAX_REPLIES = 2
 MAX_MESSAGES = 12
-FALLBACK_REPLY = {"character": "陈老师", "text": "Let's take a breath and try that again."}
 
 SYSTEM_PROMPT = (
     "You are writing the next messages in a group chat in a cozy study room. "
@@ -82,6 +81,39 @@ def clean_chat_result(raw) -> dict | None:
     return {"replies": replies, "newWeakPoint": weak.strip() if isinstance(weak, str) and weak.strip() else None}
 
 
+# Scripted lines used when there is no AI key or the AI fails. They still follow the phase and the message.
+SCRIPTED = {
+    "class_start": ("陈老师", "Today's topic is {topic}. Let's start with the basics: what is it, and why does it matter for the exam?"),
+    "break": ("小迷", "Stretch! Drink some water. Five minutes is plenty."),
+    "review": ("小卷", "Weak points round. Ready for question one?"),
+    "tired": ("陈老师", "Take a breath. Just do one tiny step: read one page, then rest."),
+    "quiz": ("小卷", "Quick one: explain {topic} in one sentence."),
+    "explain": ("小迷", "Wait, I don't get it. Can you explain {topic} simply?"),
+    "default": ("陈老师", "Good question. Tell me what you already know about {topic}, and we'll build from there."),
+}
+
+
+def scripted_reply(data: dict) -> dict:
+    last = data["messages"][-1]["text"] if data["messages"] else ""
+    lower = last.lower()
+    if last.startswith("[CLASS_START"):
+        key = "class_start"
+    elif last.startswith("[BREAK_START") or data["phase"] == "break":
+        key = "break"
+    elif last.startswith("[REVIEW_START") or data["phase"] == "review":
+        key = "review"
+    elif any(w in lower for w in ("tired", "stress", "累", "困")):
+        key = "tired"
+    elif any(w in lower for w in ("quiz", "question", "考我")):
+        key = "quiz"
+    elif any(w in lower for w in ("explain", "小迷", "解释")):
+        key = "explain"
+    else:
+        key = "default"
+    character, text = SCRIPTED[key]
+    return {"replies": [{"character": character, "text": text.format(topic=data["topic"] or "this topic")}], "newWeakPoint": None}
+
+
 def chat_reply(data: dict) -> dict:
     if ai_configured():
         user_content = "\n".join(f"{m['from']}: {m['text']}" for m in data["messages"]) or "[CLASS_START]"
@@ -91,7 +123,7 @@ def chat_reply(data: dict) -> dict:
                 return cleaned
         except Exception:
             pass
-    return {"replies": [FALLBACK_REPLY], "newWeakPoint": None}
+    return scripted_reply(data)
 
 
 @router.post("/api/chat")
