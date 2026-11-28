@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 import ai
+from lang import PROMPT_LANGUAGE, pick, resolve_lang
 
 router = APIRouter()
 
@@ -24,9 +25,10 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
+    lang: str = ""
     phase: str = ""
     topic: str = ""
-    playerName: str = "同学"
+    playerName: str = ""
     messages: List[ChatMessage] = []
     weakPoints: List[str] = []
 
@@ -103,9 +105,9 @@ def _user_content(req: ChatRequest) -> str:
 
 
 def _ai_reply(req: ChatRequest) -> dict:
-    lang = detect_language(_last_student_text(req))
+    lang = resolve_lang(req.lang, _last_student_text(req))
     prompt = SYSTEM_PROMPT.format(
-        language_rule=LANGUAGE_RULE[lang],
+        language_rule=PROMPT_LANGUAGE[lang],
         phase=req.phase,
         topic=req.topic or "(none)",
         player=req.playerName,
@@ -369,13 +371,16 @@ OFFLINE_LINES = {
 
 
 def _line(scenario: str, lang: str, **kw) -> str:
-    return OFFLINE_LINES[scenario][lang].format(**kw)
+    entry = OFFLINE_LINES[scenario]
+    if lang == "both":
+        return " / ".join(entry[k].format(**kw) for k in ("en", "zh"))
+    return entry[lang].format(**kw)
 
 
 def _offline_replies(req: ChatRequest) -> list:
-    player = req.playerName or "同学"
     last = _last_student_text(req)
-    lang = detect_language(last)
+    lang = resolve_lang(req.lang, last)
+    player = req.playerName or ("friend" if lang == "en" else "同学")
     upper = last.upper()
     topic = req.topic or _line("topic_default", lang)
     weak = req.weakPoints[0] if req.weakPoints else topic
@@ -414,7 +419,7 @@ def _offline_replies(req: ChatRequest) -> list:
 
     misconception = _detect_misconception(last)
     if misconception:
-        fix = MISCONCEPTION_FIX.get(misconception, {}).get(lang) or _line("miscon_fix_default", lang, topic=topic)
+        fix = pick(MISCONCEPTION_FIX.get(misconception, {}), lang) or _line("miscon_fix_default", lang, topic=topic)
         return [
             _reply("陈老师", _line("miscon_a", lang, fix=fix)),
             _reply("小迷", _line("miscon_b", lang, player=player)),
@@ -430,7 +435,7 @@ def _offline_replies(req: ChatRequest) -> list:
         answer = _why_answer(last)
         if answer:
             return [
-                _reply("陈老师", _line("why_a", lang, player=player, answer=answer[lang])),
+                _reply("陈老师", _line("why_a", lang, player=player, answer=pick(answer, lang))),
                 _reply("小迷", _line("why_b", lang)),
             ]
         return [_reply("陈老师", _line("why_none", lang))]

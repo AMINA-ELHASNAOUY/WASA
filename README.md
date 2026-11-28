@@ -25,7 +25,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 # create your .env (optional — the app runs without it)
-#   Windows:  copy .env.example .env
+#   Windows:      copy .env.example .env
 #   macOS/Linux:  cp .env.example .env
 # then open backend/.env and paste your key:
 #   AI_API_KEY=sk-...
@@ -38,6 +38,9 @@ python main.py
 
 Open **http://localhost:8000/docs** — you must see **four endpoints**:
 `/health`, `/api/plan`, `/api/chat`, `/api/report`.
+
+> One-command alternative (macOS / Linux only): `cd backend && ./run.sh` creates the
+> environment, copies `.env` from the example and starts the API on port 8000.
 
 ### 2. Frontend
 
@@ -61,21 +64,44 @@ so run both on the same laptop.
 
 Full request/response shapes live in [`api-contract.md`](api-contract.md).
 
+## Languages
+
+Everything works in Chinese and English. The **中 · EN** button (top-right) switches
+the interface between English and Chinese, or shows both (the default). The same
+choice is sent as `lang` (`en` | `zh` | `both`) with the plan, chat and report
+requests, and the AI replies follow it. With no explicit `lang`, the language is
+detected from the text.
+
 ## Offline fallbacks
 
 `backend/ai.py` only calls the model when `AI_API_KEY` is set. If the key is missing
-or any AI call fails, each endpoint falls back to deterministic rules, so the server
-never crashes and the demo always runs. Chat and report cards are bilingual (the
-language is detected from the student's text).
+or any AI call fails, every endpoint falls back to deterministic rules, so the server
+never crashes and the demo always runs.
+
+## Run the tests
+
+```bash
+cd backend
+python -m unittest discover tests
+```
 
 ## Project layout
 
 ```
-backend/     FastAPI app (main.py) + plan.py, chat.py, report.py, ai.py
-frontend/    static pages: index.html (Setup), plan.html, room.html + js/
-docs/        team docs and pitch material
-team/        per-teammate role specs
+backend/        FastAPI app (main.py) + plan.py, chat.py, report.py, ai.py, lang.py
+backend/tests/  unit tests
+frontend/       static pages: index.html (Setup), plan.html, room.html + js/ (i18n, music)
+docs/           team docs and pitch material
+team/           per-teammate role specs
 ```
+
+- Press **D** in the classroom for demo speed (1 minute of study per second).
+- Without an AI key, the characters use scripted lines that still follow the phase and the message.
+
+## Music (later)
+
+`frontend/js/music.js` holds an empty `PLAYLIST`. Add tracks there when the music is
+ready. Nothing plays yet.
 
 ## Art credits
 
