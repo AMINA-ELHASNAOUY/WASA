@@ -219,3 +219,4 @@ body.on-break { background: #E7D7B6; }
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.35) 100%);
 }
 @media (prefers-reduced-motion: reduce) { .backdrop { transition: none; } }
+.classroom .panel { background: rgba(255, 253, 248, 0.9); }
