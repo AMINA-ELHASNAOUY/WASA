@@ -87,6 +87,8 @@ if (requireState([KEYS.player, KEYS.plan])) {
 
   async function reply(message, hiddenPrompt = false) {
     busy = true;
+    if (message && !hiddenPrompt) chat.push({ from: "player", text: message });
+    if (message && hiddenPrompt) chat.push({ from: "system", text: message, hidden: true });
     const phase = phaseOf(run);
     const item = current(run);
     const payload = {
@@ -96,8 +98,6 @@ if (requireState([KEYS.player, KEYS.plan])) {
       messages: chat.slice(-12).map((m) => ({ from: m.from, text: m.text })),
       weakPoints: weak,
     };
-    if (message && !hiddenPrompt) chat.push({ from: "player", text: message });
-    if (message && hiddenPrompt) chat.push({ from: "system", text: message, hidden: true });
     document.getElementById("typing").hidden = false;
     document.getElementById("typing").textContent = "… 小卷 is typing";
     try {
