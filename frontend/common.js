@@ -80,3 +80,10 @@ function sceneFor(item, date = new Date()) {
   if (item && item.type === "break") return `images/bg/hall-${t}.jpg`;
   return `images/bg/classroom-${t}.jpg`;
 }
+
+// Avatar picture for the player (gender chosen in the welcome flow).
+function avatarFor(player) {
+  if (player && player.gender === "male") return "images/avatar-male.svg";
+  if (player && player.gender === "other") return "images/avatar-neutral.svg";
+  return "images/avatar-female.svg";
+}

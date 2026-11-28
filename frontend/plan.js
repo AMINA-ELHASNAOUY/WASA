@@ -1,7 +1,7 @@
 if (requireState([KEYS.player, KEYS.plan])) {
   const player = load(KEYS.player);
   const plan = load(KEYS.plan);
-  const avatar = player.char === "boy" ? "images/avatar-male.svg" : "images/avatar-female.svg";
+  const avatar = avatarFor(player);
   document.getElementById("hud-avatar").replaceChildren(el("img", { src: avatar, alt: "", className: "pixel hud-img" }));
   document.getElementById("hud-name").textContent = player.name;
   document.getElementById("hud-subject").textContent = player.subject || "";

@@ -1,77 +1,104 @@
-const EXAMPLE = {
-  subject: "Data Structures",
-  hours: 6,
-  topics: [["Data Structures basics", "ok"], ["Linked lists", "ok"], ["Stacks & queues", "ok"], ["Trees", "bad"], ["Sorting", "bad"], ["Hash tables", "ok"], ["Graphs", "good"]],
-};
-let form = { char: null, name: "" };
-const show = (step) => {
-  ["step1", "step2", "step3"].forEach((id, i) => (document.getElementById(id).hidden = i !== step - 1));
-  document.getElementById("steps").textContent = ["1 CHARACTER", "2 NAME", "3 EXAM"].map((s, i) => (i === step - 1 ? `▸ ${s} ◂` : s)).join(" ");
+// Welcome → who you are → course and daily plan. Saves the player, then builds the plan with the AI.
+const COURSES = {
+  ds: {
+    name: "Data Structures (example course)",
+    hours: 6,
+    topics: [
+      ["Linked lists", "ok"], ["Stacks & queues", "ok"], ["Trees", "bad"],
+      ["Sorting", "bad"], ["Hash tables", "ok"], ["Graphs", "good"],
+    ],
+  },
+  custom: { name: "Other course…", hours: 4, topics: [] },
 };
 
-document.querySelectorAll(".char-card").forEach((card) => {
-  card.onclick = () => {
-    form.char = card.dataset.char;
-    document.querySelectorAll(".char-card").forEach((c) => c.classList.toggle("selected", c === card));
-    document.getElementById("selected").textContent = "✦ SELECTED ✦";
-    document.getElementById("next1").disabled = false;
-  };
-});
-document.getElementById("next1").onclick = () => show(2);
-document.getElementById("back2").onclick = () => show(1);
-document.getElementById("name").oninput = (e) => {
-  form.name = e.target.value.trim();
-  document.getElementById("next2").disabled = !form.name;
-};
-document.getElementById("next2").onclick = () => show(3);
+const form = { gender: null, name: "" };
+const $ = (id) => document.getElementById(id);
 
-function buildRatings(names, levels = {}) {
-  const box = document.getElementById("ratings");
-  box.replaceChildren(...names.map((name) => {
-    let level = levels[name] || "ok";
+function showStep(id) {
+  ["welcome", "who", "course"].forEach((s) => ($(s).hidden = s !== id));
+  window.scrollTo(0, 0);
+}
+
+function buildRatings(topics) {
+  const box = $("ratings");
+  box.replaceChildren(...topics.map(([name, level]) => {
+    let current = level;
     const row = el("div", { className: "rating-row" }, [el("span", { textContent: name })]);
-    [["bad", "😰"], ["ok", "🙂"], ["good", "😎"]].forEach(([value, face]) => {
-      const b = el("button", { type: "button", className: "btn rate" + (level === value ? " on" : ""), textContent: face, title: value });
+    row.dataset.name = name;
+    [["bad", "Not yet"], ["ok", "Some"], ["good", "Confident"]].forEach(([value, label]) => {
+      const b = el("button", { type: "button", className: "btn rate" + (current === value ? " on" : ""), textContent: label });
       b.onclick = () => {
-        level = value;
-        row.querySelectorAll(".rate").forEach((x) => x.classList.toggle("on", x === b));
+        current = value;
         row.dataset.level = value;
+        row.querySelectorAll(".rate").forEach((x) => x.classList.toggle("on", x === b));
       };
-      row.dataset.level = level;
       row.append(b);
     });
-    row.dataset.name = name;
+    row.dataset.level = current;
     return row;
   }));
 }
 
-document.getElementById("build").onclick = () => {
-  const names = document.getElementById("topics").value.split("\n").map((s) => s.trim()).filter(Boolean);
-  buildRatings([...new Set(names)]);
-};
+function fillCourse(key) {
+  const c = COURSES[key];
+  $("course-custom").hidden = key !== "custom";
+  $("hours").value = c.hours;
+  buildRatings(c.topics);
+}
 
-document.getElementById("example").onclick = () => {
-  document.getElementById("subject").value = EXAMPLE.subject;
-  document.getElementById("hours").value = EXAMPLE.hours;
-  document.getElementById("topics").value = EXAMPLE.topics.map((t) => t[0]).join("\n");
-  buildRatings(EXAMPLE.topics.map((t) => t[0]), Object.fromEntries(EXAMPLE.topics));
-};
+// Populate the course list
+$("course-select").replaceChildren(...Object.entries(COURSES).map(([key, c]) => el("option", { value: key, textContent: c.name })));
+$("course-select").onchange = (e) => fillCourse(e.target.value);
+fillCourse("ds");
 
-document.getElementById("rescue").onclick = async () => {
-  const errorBox = document.getElementById("error");
-  errorBox.hidden = true;
-  const subject = document.getElementById("subject").value.trim();
-  const hoursLeft = Number(document.getElementById("hours").value);
+$("start").onclick = () => showStep("who");
+
+document.querySelectorAll(".card-pick").forEach((card) => {
+  card.onclick = () => {
+    form.gender = card.dataset.gender;
+    document.querySelectorAll(".card-pick").forEach((c) => c.classList.toggle("selected", c === card));
+    updateNext1();
+  };
+});
+function updateNext1() {
+  $("next1").disabled = !(form.gender && $("name").value.trim());
+}
+$("name").oninput = () => {
+  form.name = $("name").value.trim();
+  updateNext1();
+};
+$("back1").onclick = () => showStep("welcome");
+$("next1").onclick = () => showStep("course");
+$("back2").onclick = () => showStep("who");
+
+$("build").onclick = async () => {
+  $("error").hidden = true;
+  const key = $("course-select").value;
+  const subject = key === "custom" ? $("course-custom").value.trim() : COURSES[key].name;
+  const hoursLeft = Number($("hours").value);
   const topics = [...document.querySelectorAll("#ratings .rating-row")].map((r) => ({ name: r.dataset.name, level: r.dataset.level }));
-  if (!(hoursLeft > 0) || topics.length === 0) {
-    errorBox.textContent = "陈老师: Add your hours left and at least one topic first.";
-    errorBox.hidden = false;
-    return;
-  }
-  document.getElementById("loading").hidden = false;
+  if (!subject) return showError("Type your course name first.");
+  if (!(hoursLeft > 0)) return showError("Hours left must be more than 0.");
+  if (topics.length === 0) return showError("Add at least one topic.");
+
+  const criteria = {
+    course: subject,
+    examType: $("exam-type").value,
+    goal: $("goal").value,
+    style: $("style").value,
+  };
+  $("loading").hidden = false;
+  $("build").disabled = true;
   try {
-    const plan = await getPlan({ subject, hoursLeft, topics });
-    save(KEYS.player, { char: form.char, name: form.name, subject, hoursLeft, examAt: Date.now() + hoursLeft * 3600000 });
+    const plan = await getPlan({ subject, hoursLeft, topics, criteria });
+    save(KEYS.player, {
+      gender: form.gender,
+      name: form.name || $("name").value.trim(),
+      subject,
+      criteria,
+      hoursLeft,
+      examAt: Date.now() + hoursLeft * 3600000,
+    });
     save(KEYS.plan, plan);
     save(KEYS.run, null);
     save(KEYS.weak, []);
@@ -79,9 +106,14 @@ document.getElementById("rescue").onclick = async () => {
     save(KEYS.done, []);
     window.location.href = "plan.html";
   } catch (err) {
-    document.getElementById("loading").hidden = true;
-    errorBox.textContent = `陈老师: The connection dropped (${err.message}). Try again?`;
-    errorBox.hidden = false;
+    showError(`陈老师: The connection dropped (${err.message}). Try again?`);
+  } finally {
+    $("loading").hidden = true;
+    $("build").disabled = false;
   }
 };
-show(1);
+
+function showError(message) {
+  $("error").textContent = message;
+  $("error").hidden = false;
+}

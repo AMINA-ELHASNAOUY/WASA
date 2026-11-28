@@ -14,7 +14,7 @@ if (requireState([KEYS.player, KEYS.plan])) {
     review: ["Quiz me", "Explain again"],
   };
 
-  document.getElementById("me").src = player.char === "boy" ? "images/avatar-male.svg" : "images/avatar-female.svg";
+  document.getElementById("me").src = avatarFor(player);
 
   const save_all = () => {
     save(KEYS.run, run);
