@@ -43,3 +43,9 @@ public/             chat room page (index.html, app.js, style.css)
 scripts/demo.js     runs the full loop for the live demo
 test/               node:test suites
 ```
+
+---
+
+Original WASA repo README (from the first commit, kept for the team):
+
+# WASA
