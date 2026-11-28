@@ -88,7 +88,7 @@ python -m unittest discover tests
 
 ## Demo video
 
-`demo/demo.mp4` (42 seconds): setup, the AI plan, a classroom question, a break, the report card, and the English-only mode.
+`demo/demo-video.mp4` (105 seconds, full walkthrough) and `demo/demo.mp4` (42 seconds, short version): setup, the AI plan, a classroom question, a break, the report card, and the English-only mode.
 
 ## Music
 
