@@ -64,3 +64,19 @@ function requireState(keys) {
   }
   return true;
 }
+
+// Background picture for the classroom, matched to the real time of day.
+// Classes use the classroom, short breaks use the hallway, the 大课间 uses the cafeteria.
+function timeOfDay(date = new Date()) {
+  const h = date.getHours() + date.getMinutes() / 60;
+  if (h >= 6 && h < 15) return "day";
+  if (h >= 15 && h < 17) return "dusk";
+  if (h >= 17 && h < 19) return "sunset";
+  return "night";
+}
+function sceneFor(item, date = new Date()) {
+  const t = timeOfDay(date);
+  if (item && item.type === "longBreak") return `images/bg/cafe-${t === "day" ? "day" : "night"}.jpg`;
+  if (item && item.type === "break") return `images/bg/hall-${t}.jpg`;
+  return `images/bg/classroom-${t}.jpg`;
+}

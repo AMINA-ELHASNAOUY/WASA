@@ -62,8 +62,14 @@ if (requireState([KEYS.player, KEYS.plan])) {
     ));
   }
 
+  let lastScene = "";
   function renderHud() {
     const item = current(run);
+    const scene = sceneFor(item);
+    if (scene !== lastScene) {
+      lastScene = scene;
+      document.getElementById("backdrop").style.backgroundImage = `url("${scene}")`;
+    }
     const total = item ? item.minutes * 60 : 1;
     const pct = item ? Math.max(0, Math.min(100, (run.remaining / total) * 100)) : 0;
     document.getElementById("bar").style.width = `${pct}%`;

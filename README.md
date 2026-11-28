@@ -50,3 +50,7 @@ The frontend uses `API_BASE` from `frontend/api.js` (`http://localhost:8000`). F
 
 - Press **D** in the classroom for demo speed (1 minute of study per second).
 - Without an AI key, the characters use scripted lines that still follow the phase and the message.
+
+## Art credits
+
+Classroom, hallway and cafeteria backgrounds: **Pandita Studio**, "Assets Pack Vol.1 — VN Backgrounds" (free version). See `frontend/images/bg/CREDITS.md`. Check the license before any public or commercial release.
