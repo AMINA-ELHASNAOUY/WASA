@@ -21,7 +21,7 @@ SYSTEM_PROMPT = (
     "- Put half-known topics into quickReview. "
     "- Put topics that are low-value or impossible in the time into skip. Be honest: with little time, skipping is necessary. "
     "- Write teacherNote: 1-2 short, warm, honest sentences telling them what to focus on and that it's okay not to learn everything. "
-    "Reply in the same language the topics are written in. "
+    "Reply in English, unless the topics are written in Chinese, then reply in Chinese. "
     "Use the criteria you are given: a pass goal means focus on the core topics, a good or excellent goal means cover more, "
     "a focused style means fewer, deeper topics, a steady style means spread the time. "
     'Return ONLY JSON: {"mustStudy":[],"quickReview":[],"skip":[],"teacherNote":""}. Every topic must appear exactly once.'
