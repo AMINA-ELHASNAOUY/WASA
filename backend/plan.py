@@ -31,6 +31,16 @@ SYSTEM_PROMPT = (
 )
 
 
+# Topic names must come back exactly as they were sent (the check matches them), so the
+# language rule only applies to the teacher note.
+PLAN_LANGUAGE = {
+    "en": PROMPT_LANGUAGE["en"],
+    "zh": PROMPT_LANGUAGE["zh"],
+    "both": ("Copy every topic name exactly as given, with no translation and nothing added. "
+             "Write only teacherNote twice: first in English, then the same text in Chinese, joined with \" / \"."),
+}
+
+
 class PlanInputError(ValueError):
     pass
 
@@ -162,7 +172,7 @@ def make_plan(body) -> dict:
             ensure_ascii=False,
         )
         try:
-            triage = valid_triage(call_ai_json(SYSTEM_PROMPT + " " + PROMPT_LANGUAGE[lang], user_content), names)
+            triage = valid_triage(call_ai_json(SYSTEM_PROMPT + " " + PLAN_LANGUAGE[lang], user_content), names)
         except Exception:
             triage = None  # any AI problem falls back to the simple rule
 
