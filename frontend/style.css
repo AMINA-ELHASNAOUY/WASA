@@ -215,3 +215,5 @@ body.on-break { background: #4f4f4f; }
   inset: 0;
   background: rgba(0, 0, 0, 0.25);
 }
+
+[hidden] { display: none !important; }
