@@ -54,8 +54,8 @@ function renderTime() {
 }
 function renderWeak() {
   const w = room.weakPoints;
-  $("#boardSide").innerHTML = `<b>要复习</b>${w.length ? w.slice(-5).map((x) => `<span>· ${esc(x)}</span>`).join("") : "<span>nothing yet</span>"}`;
-  $("#weakList").innerHTML = w.length ? w.map((x) => `<li>${esc(x)}</li>`).join("") : `<li style="background:none;color:var(--ink-faint);padding:0">No weak points yet.</li>`;
+  $("#boardSide").innerHTML = `<b>${bi("Review", "要复习")}</b>${w.length ? w.slice(-5).map((x) => `<span>· ${esc(x)}</span>`).join("") : `<span>${bi("nothing yet", "还没有")}</span>`}`;
+  $("#weakList").innerHTML = w.length ? w.map((x) => `<li>${esc(x)}</li>`).join("") : `<li style="background:none;color:var(--ink-faint);padding:0">${bi("No weak points yet.", "还没有薄弱点。")}</li>`;
 }
 
 /* ---------- chat ---------- */

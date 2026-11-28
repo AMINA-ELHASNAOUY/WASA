@@ -16,6 +16,11 @@ const I18N_PAIRS = [
   ["Pick the student who will sit at the desk.", "选一个坐在书桌前的同学。"],
   ["After-school study room", "放学后自习室"], ["Last-Minute Study Room", "抱佛脚自习室"],
   ["Pause", "暂停"], ["Resume", "继续"], ["Finished", "已结束"], ["Done", "完成"], ["DONE", "完成"],
+  ["Review", "要复习"], ["nothing yet", "还没有"], ["No weak points yet.", "还没有薄弱点。"],
+  ["Teacher 陈老师", "陈老师"], ["Top student 小卷", "小卷"], ["Classmate 小迷", "小迷"],
+  ["Lost", "很陌生"], ["Shaky", "有点懂"], ["Solid", "很熟"],
+  ["Period 1", "第一节"], ["Period 2", "第二节"], ["Period 3", "第三节"], ["Period 4", "第四节"], ["Period 5", "第五节"],
+  ["Period 6", "第六节"], ["Period 7", "第七节"], ["Period 8", "第八节"], ["Period 9", "第九节"], ["Period 10", "第十节"],
   ["Send", "发送"], ["Explain it again", "再讲一遍"], ["Quiz me", "考考我"],
   ["Let me explain to 小迷", "我来讲给小迷听"], ["I'm tired", "我累了"],
   ["Ask, answer, or explain…", "提问、回答或讲解…"], ["Study group chat", "自习小组聊天"],
@@ -45,7 +50,8 @@ function currentLang() {
 function render(en, zh, mode = currentLang()) {
   if (mode === "en") return en;
   if (mode === "zh") return zh;
-  return en === zh ? en : `${en} · ${zh}`;
+  if (en === zh || en.includes(zh)) return en; // "Teacher 陈老师" already says both
+  return `${en} · ${zh}`;
 }
 
 /* A dynamic string: bi("Welcome", "欢迎") shows in the current mode. */
