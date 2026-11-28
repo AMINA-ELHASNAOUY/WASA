@@ -40,7 +40,8 @@ Open **http://localhost:8000/docs** — you must see **four endpoints**:
 `/health`, `/api/plan`, `/api/chat`, `/api/report`.
 
 > One-command alternative (macOS / Linux only): `cd backend && ./run.sh` creates the
-> environment, copies `.env` from the example and starts the API on port 8000.
+> environment on the first run, copies `.env` from the example and starts the API on
+> port 8000.
 
 ### 2. Frontend
 
@@ -85,14 +86,16 @@ cd backend
 python -m unittest discover tests
 ```
 
-## Project layout
+## Repo layout
 
 ```
-backend/        FastAPI app (main.py) + plan.py, chat.py, report.py, ai.py, lang.py
-backend/tests/  unit tests
-frontend/       static pages: index.html (Setup), plan.html, room.html + js/ (i18n, music)
-docs/           team docs and pitch material
-team/           per-teammate role specs
+frontend/        the app pages (index.html = Setup, plan.html, room.html) + js/, css/, images/
+backend/         the API (main.py, plan.py, chat.py, report.py, lang.py, ai.py) + tests/, run.sh, .env.example
+api-contract.md  the shared API shapes (frontend and backend follow it)
+feature-map.md   the page and component names everyone uses
+docs/            pitch script, demo script, test checklist, TRAE workflow, API test notes
+team/            one task file per teammate
+archive/         older versions kept for reference (not run)
 ```
 
 - Press **D** in the classroom for demo speed (1 minute of study per second).
