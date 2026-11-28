@@ -84,7 +84,8 @@ def _ai_reply(req: ReportRequest) -> dict:
 def _clean_report(data: dict):
     if not isinstance(data, dict):
         return None
-    grade = str(data.get("grade", "")).strip()
+    # A grade is one letter grade. If the model repeats it for both languages ("B+ / B+"), keep one.
+    grade = str(data.get("grade", "")).strip().split(" / ")[0].strip()
     summary = str(data.get("summary", "")).strip()
     teacher_message = str(data.get("teacherMessage", "")).strip()
     if not grade or not summary or not teacher_message:

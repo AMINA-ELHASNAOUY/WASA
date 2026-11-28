@@ -90,6 +90,10 @@ class ReportApiTests(unittest.TestCase):
         with open(report.__file__, encoding="utf8") as f:
             self.assertIn("Do not use gendered pronouns", f.read())
 
+    def test_grade_is_not_repeated_in_both_languages(self):
+        cleaned = report._clean_report({"grade": "B+ / B+", "summary": "s", "teacherMessage": "t", "tips": ["a"]})
+        self.assertEqual(cleaned["grade"], "B+")
+
     def test_ai_invalid_report_falls_back(self):
         with mock.patch.dict(os.environ, {"AI_API_KEY": "x"}), mock.patch.object(report.ai, "call_ai_json", return_value={"grade": "A-"}):
             r = client.post("/api/report", json={"playerName": "Salma"})
