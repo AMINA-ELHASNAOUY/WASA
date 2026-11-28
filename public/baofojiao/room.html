@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>教室 · 抱佛脚自习室</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="room-ui">
+    <!-- top bar -->
+    <div class="room-top">
+      <div class="glass pill">
+        <div class="avatar" id="meAvatar"></div>
+        <div><b id="meName" style="font-family:var(--serif)"></b><div style="font-size:12px;color:var(--ink-soft)" id="meSubject"></div></div>
+      </div>
+      <div class="glass pill period-pill">
+        <span class="tag" id="phaseTag">Class</span>
+        <span class="label" id="periodLabel">第一节</span>
+        <div class="progress-dots" id="dots"></div>
+      </div>
+      <div class="top-tools">
+        <button class="icon-btn glass" id="weakBtn" type="button" title="Weak points" aria-label="Weak points">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h10M4 19h7"/><circle cx="19" cy="17" r="3"/></svg></button>
+        <button class="icon-btn glass" id="muteBtn" type="button" title="Sound" aria-label="Toggle sound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+        <button class="icon-btn glass" id="speedBtn" type="button" title="Demo speed ×60 (D)" aria-label="Demo speed">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z"/></svg></button>
+      </div>
+    </div>
+
+    <!-- phone-only timer -->
+    <div class="glass mobile-timer"><small id="mPeriod"></small><strong id="mTime">25:00</strong><small id="mTopic"></small></div>
+
+    <!-- chat -->
+    <section class="glass chat" aria-label="Study group chat">
+      <div class="chat-head">
+        <div class="cast" id="cast"></div>
+        <div class="meta"><b>自习小组 · Study group</b><small>陈老师 · 小卷 · 小迷 · you</small></div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div class="typing" id="typing"></div>
+      <div class="chips" id="chips"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <input class="input" id="msg" placeholder="Ask, answer, or explain…" />
+        <button class="btn send" type="submit" aria-label="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+    </section>
+
+    <!-- weak points list -->
+    <aside class="glass weak-card" id="weakCard"><h4>Weak points</h4><ul id="weakList"></ul></aside>
+
+    <!-- controls -->
+    <div class="glass dock">
+      <button class="btn btn-sm" id="playBtn" type="button">Start</button>
+      <div class="bar"><span id="bar"></span></div>
+      <button class="btn btn-ghost btn-sm" id="moreBtn" type="button">+5 min</button>
+      <button class="btn btn-ghost btn-sm" id="skipBtn" type="button">Skip</button>
+    </div>
+  </div>
+
+  <!-- bell banner -->
+  <div class="glass banner" id="banner">
+    <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2z"/><path d="M10 20a2 2 0 004 0"/></svg>
+    <b id="bannerTitle"></b><small id="bannerSub"></small>
+  </div>
+
+  <!-- report card -->
+  <div class="modal" id="reportModal">
+    <div class="glass report">
+      <div class="stamp" id="stamp"></div>
+      <div class="eyebrow">成绩单 · Report card</div>
+      <p class="h2" id="reportTitle"></p>
+      <div class="paper paper-inner">
+        <p id="reportSummary" style="margin:0 0 8px"></p>
+        <h5>Topics covered</h5><p id="reportTopics" style="margin:0"></p>
+        <h5>Last-minute tips</h5><ul id="reportTips"></ul>
+      </div>
+      <div class="teacher-line">
+        <div class="avatar md" id="reportTeacher"></div>
+        <div class="bubble-teacher"><div class="who">陈老师 · Teacher</div><p id="reportMsg"></p></div>
+      </div>
+      <div class="actions" style="margin-top:20px">
+        <button class="btn btn-ghost" type="button" onclick="go('index.html')">New exam</button>
+        <button class="btn" type="button" id="againBtn">Study again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/avatars.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/room.js"></script>
+</body>
+</html>

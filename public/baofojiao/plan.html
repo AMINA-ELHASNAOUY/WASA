@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>今日课程表 · 抱佛脚自习室</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-soft">
+  <main class="shell">
+    <header class="glass topbar">
+      <div class="who-chip">
+        <div class="avatar" id="meAvatar"></div>
+        <div style="min-width:0"><b id="meName"></b><small id="meSubject"></small></div>
+      </div>
+      <div class="countdown">EXAM IN <strong id="countdown">--:--:--</strong></div>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="go('index.html')">Edit</button>
+    </header>
+
+    <div class="plan-wrap">
+      <section class="glass plan-head">
+        <div class="avatar lg" id="teacherAvatar"></div>
+        <div class="note">
+          <div class="eyebrow">陈老师's note</div>
+          <p id="teacherNote"></p>
+        </div>
+      </section>
+
+      <section class="glass prio">
+        <div class="eyebrow">Priorities</div>
+        <p class="h2">What to study — and what to let go</p>
+        <div class="prio-grid">
+          <div class="prio-col must"><h4>必须学</h4><div class="en">Must study</div><ul id="must"></ul></div>
+          <div class="prio-col quick"><h4>快速复习</h4><div class="en">Quick review</div><ul id="quick"></ul></div>
+          <div class="prio-col skip"><h4>先跳过</h4><div class="en">Skip for now</div><ul id="skip"></ul></div>
+        </div>
+      </section>
+
+      <section class="glass timetable">
+        <div class="eyebrow">Today's timetable</div>
+        <p class="h2">今日课程表</p>
+        <div class="paper tt" id="tt"></div>
+      </section>
+
+      <div class="plan-cta">
+        <button class="btn btn-lg" id="enter" type="button">进入教室 · Enter the classroom
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/avatars.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/plan.js"></script>
+</body>
+</html>
