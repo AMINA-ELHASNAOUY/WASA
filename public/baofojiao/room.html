@@ -19,14 +19,6 @@
         <span class="label" id="periodLabel">第一节</span>
         <div class="progress-dots" id="dots"></div>
       </div>
-      <div class="top-tools">
-        <button class="icon-btn glass" id="weakBtn" type="button" title="Weak points" aria-label="Weak points">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h10M4 19h7"/><circle cx="19" cy="17" r="3"/></svg></button>
-        <button class="icon-btn glass" id="muteBtn" type="button" title="Sound" aria-label="Toggle sound">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
-        <button class="icon-btn glass" id="speedBtn" type="button" title="Demo speed ×60 (D)" aria-label="Demo speed">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z"/></svg></button>
-      </div>
     </div>
 
     <!-- phone-only timer -->
@@ -51,26 +43,31 @@
     <!-- weak points list -->
     <aside class="glass weak-card" id="weakCard"><h4>Weak points</h4><ul id="weakList"></ul></aside>
 
-    <!-- controls -->
-    <div class="glass dock">
-      <button class="btn btn-sm" id="playBtn" type="button">Start</button>
-      <div class="bar"><span id="bar"></span></div>
-      <button class="btn btn-ghost btn-sm" id="moreBtn" type="button">+5 min</button>
-      <button class="btn btn-ghost btn-sm" id="skipBtn" type="button">Skip</button>
+    <!-- toolbar -->
+    <div class="hotbar">
+      <div class="xp"><span id="bar"></span></div>
+      <div class="slots">
+        <button class="slot big" id="playBtn" type="button"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="2" width="2" height="12" fill="#fff"/><rect x="6" y="3" width="2" height="10" fill="#fff"/><rect x="8" y="4" width="2" height="8" fill="#fff"/><rect x="10" y="6" width="2" height="4" fill="#fff"/><rect x="12" y="7" width="1" height="2" fill="#fff"/></svg><span id="playLabel">Start</span></button>
+        <button class="slot" id="moreBtn" type="button" title="+5 minutes"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="1" width="8" height="1" fill="#3a2e2a"/><rect x="2" y="2" width="2" height="2" fill="#3a2e2a"/><rect x="12" y="2" width="2" height="2" fill="#3a2e2a"/><rect x="1" y="4" width="1" height="8" fill="#3a2e2a"/><rect x="14" y="4" width="1" height="8" fill="#3a2e2a"/><rect x="2" y="12" width="2" height="2" fill="#3a2e2a"/><rect x="12" y="12" width="2" height="2" fill="#3a2e2a"/><rect x="4" y="14" width="8" height="1" fill="#3a2e2a"/><rect x="2" y="4" width="12" height="8" fill="#fff6e6"/><rect x="4" y="2" width="8" height="12" fill="#fff6e6"/><rect x="7" y="4" width="2" height="8" fill="#5fae6a"/><rect x="4" y="7" width="8" height="2" fill="#5fae6a"/></svg>+5 min</button>
+        <button class="slot" id="skipBtn" type="button" title="Next period"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="3" width="2" height="10" fill="#3a2e2a"/><rect x="4" y="4" width="2" height="8" fill="#3a2e2a"/><rect x="6" y="6" width="2" height="4" fill="#3a2e2a"/><rect x="8" y="3" width="2" height="10" fill="#3a2e2a"/><rect x="10" y="4" width="2" height="8" fill="#3a2e2a"/><rect x="12" y="6" width="2" height="4" fill="#3a2e2a"/></svg>Skip</button>
+        <button class="slot" id="speedBtn" type="button" title="Demo speed ×60 (D)"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="4" width="2" height="8" fill="#e2504f"/><rect x="3" y="5" width="2" height="6" fill="#e2504f"/><rect x="5" y="7" width="2" height="2" fill="#e2504f"/><rect x="8" y="4" width="2" height="8" fill="#e2504f"/><rect x="10" y="5" width="2" height="6" fill="#e2504f"/><rect x="12" y="7" width="2" height="2" fill="#e2504f"/></svg>×60</button>
+        <button class="slot" id="muteBtn" type="button" title="Sound"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="6" width="3" height="4" fill="#3a2e2a"/><rect x="5" y="5" width="2" height="6" fill="#3a2e2a"/><rect x="7" y="3" width="2" height="10" fill="#3a2e2a"/><g class="wave"><rect x="11" y="6" width="1" height="4" fill="#5b8fcf"/><rect x="13" y="4" width="1" height="8" fill="#5b8fcf"/></g></svg>Sound</button>
+        <button class="slot" id="weakBtn" type="button" title="Weak points"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="12" fill="#3a2e2a"/><rect x="3" y="3" width="10" height="10" fill="#ffb7c9"/><rect x="7" y="3" width="2" height="10" fill="#3a2e2a"/><rect x="4" y="5" width="2" height="1" fill="#fff"/><rect x="10" y="5" width="2" height="1" fill="#fff"/><rect x="4" y="7" width="2" height="1" fill="#fff"/><rect x="10" y="7" width="2" height="1" fill="#fff"/></svg>Notes</button>
+      </div>
     </div>
   </div>
 
   <!-- bell banner -->
   <div class="glass banner" id="banner">
-    <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2z"/><path d="M10 20a2 2 0 004 0"/></svg>
+    <svg class="bell" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="2" fill="#3a2e2a"/><rect x="5" y="2" width="6" height="1" fill="#3a2e2a"/><rect x="4" y="3" width="8" height="1" fill="#3a2e2a"/><rect x="3" y="4" width="10" height="6" fill="#e7b93f"/><rect x="4" y="3" width="8" height="1" fill="#ffe17a"/><rect x="2" y="10" width="12" height="2" fill="#e7b93f"/><rect x="1" y="12" width="14" height="1" fill="#3a2e2a"/><rect x="7" y="13" width="2" height="2" fill="#3a2e2a"/><rect x="5" y="5" width="1" height="4" fill="#fff3b8"/></svg>
     <b id="bannerTitle"></b><small id="bannerSub"></small>
   </div>
 
   <!-- report card -->
   <div class="modal" id="reportModal">
     <div class="glass report">
+      <div class="woodbar">成绩单 · Report card<span class="dots-deco"><i></i><i></i><i></i></span></div>
       <div class="stamp" id="stamp"></div>
-      <div class="eyebrow">成绩单 · Report card</div>
       <p class="h2" id="reportTitle"></p>
       <div class="paper paper-inner">
         <p id="reportSummary" style="margin:0 0 8px"></p>

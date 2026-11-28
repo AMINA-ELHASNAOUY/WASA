@@ -97,7 +97,12 @@
     },
   };
 
-  window.AVATARS = A;
+  const img = (f, alt) => () => `<img src="images/${f}.svg" alt="${alt}" draggable="false">`;
+  window.AVATARS = {
+    girl: img("girl", "Girl"), boy: img("boy", "Boy"),
+    teacher: img("teacher", "陈老师"), top: img("top", "小卷"), classmate: img("classmate", "小迷"),
+  };
+  window.VECTOR_AVATARS = A;
   window.CHAR_INFO = {
     "陈老师": { key: "teacher", role: "Teacher", color: "var(--teacher)" },
     "小卷": { key: "top", role: "Top student", color: "var(--top)" },

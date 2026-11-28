@@ -9,9 +9,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* ---------- the classroom scene ----------
-   .scene-inner keeps the image's 16:9 coordinates while covering the screen,
-   so things can sit exactly on the chalkboard and the wall clock. */
+/* ---------- the pixel classroom ----------
+   .scene-inner keeps the picture's 16:9 grid while covering the screen,
+   so the timer sits exactly on the chalkboard and the clock hands on the clock. */
 function buildScene({ board = false } = {}) {
   const scene = document.createElement("div");
   scene.className = "scene";
@@ -19,12 +19,13 @@ function buildScene({ board = false } = {}) {
   scene.innerHTML = `
     <div class="scene-inner">
       <div class="scene-img"></div>
-      <div class="sun-rays"><span></span><span></span><span></span></div>
-      <svg class="wall-clock" viewBox="0 0 100 100">
-        <line class="h" x1="50" y1="50" x2="50" y2="28"/>
-        <line class="m" x1="50" y1="50" x2="50" y2="16"/>
-        <line class="s" x1="50" y1="56" x2="50" y2="12"/>
-        <circle cx="50" cy="50" r="3.5"/>
+      <div class="sky-window"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+      <div class="sunbeam"></div>
+      <svg class="wall-clock" viewBox="0 0 22 22" shape-rendering="crispEdges">
+        <g class="m"><rect x="10" y="4" width="2" height="7"/></g>
+        <g class="h"><rect x="10" y="6" width="2" height="5"/></g>
+        <g class="s"><rect x="10.5" y="3" width="1" height="8"/></g>
+        <rect x="9" y="9" width="4" height="4"/>
       </svg>
       ${board ? `<div class="board" id="board">
           <div class="board-period" id="boardPeriod"></div>
@@ -32,14 +33,12 @@ function buildScene({ board = false } = {}) {
           <div class="board-topic" id="boardTopic"></div>
         </div>
         <div class="board-side" id="boardSide"></div>` : ""}
-      <canvas class="dust"></canvas>
+      <canvas class="petals"></canvas>
     </div>
-    <div class="scene-tint"></div>
-    <div class="grain"></div>`;
+    <div class="scene-tint"></div>`;
   document.body.prepend(scene);
   startClock(scene.querySelector(".wall-clock"));
-  startDust(scene.querySelector(".dust"));
-  startParallax(scene.querySelector(".scene-inner"));
+  startPetals(scene.querySelector(".petals"));
   return scene;
 }
 
@@ -48,64 +47,53 @@ function startClock(svg) {
   const tick = () => {
     const d = new Date();
     const sec = d.getSeconds(), min = d.getMinutes() + sec / 60, hr = (d.getHours() % 12) + min / 60;
-    s.setAttribute("transform", `rotate(${sec * 6} 50 50)`);
-    m.setAttribute("transform", `rotate(${min * 6} 50 50)`);
-    h.setAttribute("transform", `rotate(${hr * 30} 50 50)`);
+    // snap to 30-degree steps for a chunky pixel feel
+    s.setAttribute("transform", `rotate(${Math.round(sec / 5) * 30} 11 11)`);
+    m.setAttribute("transform", `rotate(${Math.round(min / 5) * 30} 11 11)`);
+    h.setAttribute("transform", `rotate(${Math.round(hr) * 30} 11 11)`);
   };
   tick(); setInterval(tick, 1000);
 }
 
-/* floating dust in the sunlight from the windows */
-function startDust(canvas) {
+/* sakura petals drifting in from the window, drawn as tiny pixel squares */
+function startPetals(canvas) {
   const ctx = canvas.getContext("2d");
-  let w, h, motes = [];
+  const W = 192 * 2, H = 108 * 2;           // low-res canvas, scaled up crisp by CSS
+  canvas.width = W; canvas.height = H;
+  ctx.imageSmoothingEnabled = false;
+  const colors = ["#FFB7C9", "#FF94B0", "#FFD6E0"];
+  const spawn = (any) => ({
+    x: any ? Math.random() * W : W * (0.6 + Math.random() * 0.4),
+    y: any ? Math.random() * H : Math.random() * H * 0.3,
+    vx: -(0.15 + Math.random() * 0.35), vy: 0.12 + Math.random() * 0.25,
+    s: Math.random() < 0.3 ? 3 : 2, c: colors[(Math.random() * 3) | 0], t: Math.random() * 6,
+  });
+  const ps = Array.from({ length: 26 }, () => spawn(true));
+  const sparkles = Array.from({ length: 6 }, () => ({ x: W * (0.6 + Math.random() * 0.38), y: H * (0.12 + Math.random() * 0.3), t: Math.random() * 100 }));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function resize() {
-    const r = canvas.getBoundingClientRect();
-    w = canvas.width = Math.round(r.width * devicePixelRatio * 0.5);
-    h = canvas.height = Math.round(r.height * devicePixelRatio * 0.5);
-    motes = Array.from({ length: 70 }, () => spawn(true));
-  }
-  function spawn(anywhere) {
-    // mostly inside the window light (left 45% of the room)
-    return {
-      x: Math.random() * w * 0.5,
-      y: anywhere ? Math.random() * h * 0.9 : h * (0.25 + Math.random() * 0.6),
-      r: (0.4 + Math.random() * 1.1) * (w / 900),
-      vx: (Math.random() * 0.25 + 0.05) * (w / 900),
-      vy: (Math.random() - 0.6) * 0.15 * (w / 900),
-      a: Math.random() * Math.PI * 2,
-      life: 0, max: 600 + Math.random() * 900,
-    };
-  }
-  function frame() {
-    ctx.clearRect(0, 0, w, h);
-    for (const p of motes) {
-      p.life++; p.a += 0.01;
-      p.x += p.vx + Math.sin(p.a) * 0.08; p.y += p.vy + Math.cos(p.a * 0.7) * 0.06;
-      const fade = Math.sin(Math.min(1, p.life / p.max) * Math.PI);
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
-      g.addColorStop(0, `rgba(255,226,165,${0.6 * fade})`);
-      g.addColorStop(1, "rgba(255,228,170,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2); ctx.fill();
-      if (p.life > p.max || p.x > w * 0.55) Object.assign(p, spawn(false));
+  let f = 0;
+  (function frame() {
+    f++;
+    if (f % 2 === 0) {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.t += 0.05; p.x += p.vx + Math.sin(p.t) * 0.25; p.y += p.vy;
+        ctx.fillStyle = p.c;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s - (Math.sin(p.t) > 0 ? 1 : 0));
+        if (p.y > H || p.x < -4) Object.assign(p, spawn(false));
+      }
+      for (const s of sparkles) {
+        s.t++;
+        const k = s.t % 90;
+        if (k < 18) {
+          const r = k < 6 || k > 12 ? 1 : 2;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(s.x, s.y - r, 1, r * 2 + 1); ctx.fillRect(s.x - r, s.y, r * 2 + 1, 1);
+        } else if (k === 18) { s.x = W * (0.6 + Math.random() * 0.38); s.y = H * (0.12 + Math.random() * 0.3); }
+      }
     }
     if (!reduce) requestAnimationFrame(frame);
-  }
-  addEventListener("resize", resize);
-  resize(); frame();
-}
-
-/* the room moves a tiny bit with the mouse: feels alive, not like a flat picture */
-function startParallax(el) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  addEventListener("pointermove", (e) => {
-    const x = (e.clientX / innerWidth - 0.5) * -10;
-    const y = (e.clientY / innerHeight - 0.5) * -6;
-    el.style.setProperty("--px", x + "px");
-    el.style.setProperty("--py", y + "px");
-  });
+  })();
 }
 
 /* ---------- sound (Web Audio, no files) ---------- */
