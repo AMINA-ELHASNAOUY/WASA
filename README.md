@@ -18,7 +18,7 @@ A virtual study room for exam season. Three AI characters help you study, and a 
 2. From the project folder:
    ```bash
    cd ~/Desktop/Hackathon/ai-study-room
-   npm test          # should show pass 17
+   npm test          # should show pass 12
    npm start         # open http://localhost:3000
    ```
 3. For the live demo, use short timers:
